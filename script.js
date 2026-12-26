@@ -201,3 +201,36 @@
   window.toggleKalvin = toggleKalvin;
   window.openKalvinFloating = openKalvinFloating;
 })();
+// KALVIN Floating K Button
+(() => {
+  if (document.getElementById("kalvin-floating-k")) return;
+
+  const button = document.createElement("button");
+  button.id = "kalvin-floating-k";
+  button.textContent = "K";
+
+  Object.assign(button.style, {
+    position: "fixed",
+    bottom: "25px",
+    right: "25px",
+    width: "58px",
+    height: "58px",
+    borderRadius: "50%",
+    background: "#07111f",
+    color: "#00eaff",
+    border: "2px solid #00eaff",
+    boxShadow: "0 0 18px #00eaff",
+    fontSize: "26px",
+    fontWeight: "bold",
+    cursor: "pointer",
+    zIndex: "999999"
+  });
+
+  button.onclick = () => {
+    if (typeof window.toggleKalvin === "function") {
+      window.toggleKalvin();
+    }
+  };
+
+  document.body.appendChild(button);
+})();
