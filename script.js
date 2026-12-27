@@ -5,54 +5,109 @@
   if (window.kalvinStarted) return;
   window.kalvinStarted = true;
 
+  // =====================================
+  // CONFIGURATION
+  // =====================================
+
+  const API_URL = "PASTE_YOUR_REPLIT_BACKEND_URL_HERE";
+
   const chat = document.getElementById("kalvin-chat");
   const input = document.getElementById("kalvin-input");
   const sendButton = document.getElementById("kalvin-send");
   const micButton = document.getElementById("kalvin-mic");
   const status = document.getElementById("kalvin-status");
 
-  if (!chat || !input || !sendButton) {
-    console.error("KALVIN: Required HTML elements are missing.");
+  if (!chat || !input || !sendButton || !status) {
+    console.error("KALVIN: Missing required HTML elements.");
     window.kalvinStarted = false;
     return;
   }
 
   // =====================================
-  // MASTER SAM'S PROFILE
+  // PERSONAL MEMORY
   // =====================================
 
   const profile = {
     name: "Sam",
     title: "Master",
-    creator: "Sam",
     hobbies: ["running", "track and field"],
     goals: ["self-improvement", "confidence"],
     project: "KALVIN AI"
   };
 
-  // =====================================
-  // GWEN'S PROFILE
-  // =====================================
-
   const gwen = {
     name: "Gwen",
     knownSince: "Grade 3",
-    description: [
-      "kind",
-      "funny",
-      "beautiful"
-    ],
+    description: ["kind", "funny", "beautiful"],
     interests: ["doomscrolling"],
     strengths: ["good at academics"],
     relationship: "Someone Sam likes"
   };
 
+  const savedMemory = localStorage.getItem("kalvinMemory") || "";
+
+  function getPersonalMemory() {
+    return `
+USER PROFILE:
+Name: ${profile.name}
+Preferred title: ${profile.title}
+Hobbies: ${profile.hobbies.join(", ")}
+Goals: ${profile.goals.join(", ")}
+Project: ${profile.project}
+
+INFORMATION ABOUT GWEN:
+Name: ${gwen.name}
+Known since: ${gwen.knownSince}
+Description: ${gwen.description.join(", ")}
+Interests: ${gwen.interests.join(", ")}
+Strengths: ${gwen.strengths.join(", ")}
+Relationship: ${gwen.relationship}
+
+ADDITIONAL USER MEMORY:
+${savedMemory}
+`;
+  }
+
   // =====================================
-  // DISPLAY MESSAGES
+  // CONVERSATION HISTORY
+  // =====================================
+
+  let history = [];
+
+  try {
+    history = JSON.parse(
+      localStorage.getItem("kalvinHistory") || "[]"
+    );
+
+    if (!Array.isArray(history)) history = [];
+  } catch {
+    history = [];
+  }
+
+  history = history.filter(item =>
+    item &&
+    ["user", "assistant"].includes(item.role) &&
+    typeof item.content === "string"
+  ).slice(-20);
+
+  function saveHistory() {
+    try {
+      localStorage.setItem(
+        "kalvinHistory",
+        JSON.stringify(history)
+      );
+    } catch (error) {
+      console.warn("KALVIN: Could not save conversation.");
+    }
+  }
+
+  // =====================================
+  // MESSAGE DISPLAY
   // =====================================
 
   function addMessage(sender, message) {
     const element = document.createElement("div");
+
     element.className =
       sender === "MASTER"
         ? "message master"
@@ -72,19 +127,47 @@
   }
 
   // =====================================
-  // VOICE
+  // VOICE SYSTEM
   // =====================================
 
+  let voiceEnabled = true;
+
   function speak(message) {
-    if (!("speechSynthesis" in window)) return;
+    if (!voiceEnabled || !window.speechSynthesis) return;
 
     window.speechSynthesis.cancel();
 
     const utterance = new SpeechSynthesisUtterance(message);
+
     utterance.lang = "en-US";
-    utterance.rate = 0.91;
+    utterance.rate = 0.92;
     utterance.pitch = 0.78;
     utterance.volume = 1;
+
+    const voices = window.speechSynthesis.getVoices();
+
+    const preferredVoice = voices.find(voice =>
+      voice.lang.startsWith("en") &&
+      /male|david|mark|guy/i.test(voice.name)
+    );
+
+    if (preferredVoice) {
+      utterance.voice = preferredVoice;
+    }
+
+    const robot = document.getElementById("robot");
+
+    utterance.onstart = () => {
+      robot?.classList.add("speaking");
+    };
+
+    utterance.onend = () => {
+      robot?.classList.remove("speaking");
+    };
+
+    utterance.onerror = () => {
+      robot?.classList.remove("speaking");
+    };
 
     window.speechSynthesis.speak(utterance);
   }
@@ -95,272 +178,326 @@
   }
 
   // =====================================
-  // MEMORY RESPONSES
+  // BASIC MATHEMATICS
   // =====================================
 
-  function getResponse(message) {
+  function calculate(text) {
+    const clean = text.toLowerCase().trim();
+
+    const multiplication = clean.match(
+      /^(\d+)\s*(?:x|\*|times)\s*(\d+)$/
+    );
+
+    if (multiplication) {
+      const a = Number(multiplication[1]);
+      const b = Number(multiplication[2]);
+
+      return `${a} times ${b} equals ${a * b}, Master.`;
+    }
+
+    const addition = clean.match(/^(\d+)\s*\+\s*(\d+)$/);
+
+    if (addition) {
+      return Number(addition[1]) + Number(addition[2]) +
+        " is the answer, Master.";
+    }
+
+    const subtraction = clean.match(/^(\d+)\s*-\s*(\d+)$/);
+
+    if (subtraction) {
+      return Number(subtraction[1]) - Number(subtraction[2]) +
+        " is the answer, Master.";
+    }
+
+    const division = clean.match(/^(\d+)\s*\/\s*(\d+)$/);
+
+    if (division) {
+      const a = Number(division[1]);
+      const b = Number(division[2]);
+
+      if (b === 0) return "Division by zero is undefined, Master.";
+
+      return `${a / b} is the answer, Master.`;
+    }
+
+    return null;
+  }
+
+  // =====================================
+  // LOCAL RESPONSES
+  // =====================================
+
+  function getLocalResponse(message) {
     const text = message.toLowerCase().trim();
     const clean = text.replace(/[.,!?]/g, "");
 
-    // Identity
-    if (
-      /^(who am i|what is my name|whats my name|do you know me)$/.test(clean) ||
-      clean.includes("who is your master")
-    ) {
-      return "You are Sam, my creator and Master. You enjoy running and track and field, and your goals include self-improvement and confidence. I am KALVIN, your personal AI assistant.";
+    const math = calculate(clean);
+    if (math) return math;
+
+    if (/^(who am i|what is my name|whats my name)$/.test(clean)) {
+      return "You are Sam, my creator and Master. Your interests include running and track and field.";
     }
 
-    // Creator
     if (
-      clean.includes("who created you") ||
-      clean.includes("who made you") ||
-      clean.includes("who is your creator")
-    ) {
-      return "I was created by Sam, my Master. He is the creator of KALVIN AI.";
-    }
-
-    // Assistant identity
-    if (
-      clean === "who are you" ||
-      clean === "what are you" ||
-      clean === "what is your name"
-    ) {
-      return "I am KALVIN, your personal AI assistant, created by Sam. My systems are online and ready to assist.";
-    }
-
-    // Hobby
-    if (
-      clean.includes("my hobby") ||
       clean.includes("my hobbies") ||
-      clean.includes("what do i enjoy")
+      clean.includes("my hobby")
     ) {
       return "Your hobbies include running and track and field, Master.";
     }
 
-    // Sport
-    if (
-      clean.includes("what sport") ||
-      clean.includes("which sport") ||
-      clean.includes("what do i play")
-    ) {
-      return "You are interested in track and field, Master.";
-    }
-
-    // Goals
-    if (
-      clean.includes("my goals") ||
-      clean.includes("what are my goals")
-    ) {
-      return "Your goals are self-improvement and building confidence, Master.";
-    }
-
-    // Gwen
     if (
       clean.includes("who is gwen") ||
       clean.includes("tell me about gwen") ||
       clean.includes("what do you know about gwen")
     ) {
-      return "Gwen is someone you have known since Grade 3, Master. You have described her as kind, funny, and beautiful. She enjoys doomscrolling and does well academically. You have told me that you like her.";
+      return "Gwen is someone you have known since Grade 3. You described her as kind, funny, and beautiful. You also told me that you like her.";
     }
 
     if (
-      clean.includes("how do i know gwen") ||
-      clean.includes("when did i meet gwen")
+      clean.includes("who created you") ||
+      clean.includes("who made you")
     ) {
-      return "You have known Gwen since Grade 3, Master.";
+      return "I was created by Sam, my Master.";
     }
 
-    if (
-      clean.includes("what does gwen like") ||
-      clean.includes("gwen hobbies")
-    ) {
-      return "You told me that Gwen enjoys doomscrolling, Master.";
+    if (/^(hi|hello|hey|yo|wassup|sup)$/.test(clean)) {
+      return "Greetings, Master Sam. KALVIN is online. How may I assist you?";
     }
 
-    // Greetings
-    if (
-      /^(hi|hello|hey|yo|wassup|sup|good morning|good afternoon|good evening)$/.test(clean)
-    ) {
-      return "Greetings, Master Sam. KALVIN is online and ready to assist. How may I help you today?";
-    }
-
-    if (clean.includes("how are you")) {
-      return "All systems are functioning normally, Master. Thank you for asking.";
-    }
-
-    // Multiplication table
-    if (
-      clean.includes("multiplication table") ||
-      clean.includes("times table") ||
-      clean.includes("recite table")
-    ) {
-      const match = clean.match(/\b(\d{1,2})\b/);
-
-      if (match) {
-        const number = Number(match[1]);
-
-        if (number >= 1 && number <= 12) {
-          let result = "Certainly, Master. Here is the " +
-            number + " times table.\n";
-
-          for (let i = 1; i <= 12; i++) {
-            result += number + " times " + i +
-              " equals " + (number * i) + ".\n";
-          }
-
-          return result.trim();
-        }
-      }
-
-      return "Certainly, Master. Which multiplication table should I recite? I know the tables from 1 to 12.";
-    }
-
-    // Multiplication: 8 x 8, 8 times 8
-    const multiply = clean.match(
-      /^(\d+)\s*(?:x|\*|times)\s*(\d+)$/
-    );
-
-    if (multiply) {
-      const a = Number(multiply[1]);
-      const b = Number(multiply[2]);
-      return a + " times " + b + " equals " +
-        (a * b) + ", Master.";
-    }
-
-    // Addition
-    const add = clean.match(/^(\d+)\s*\+\s*(\d+)$/);
-
-    if (add) {
-      const a = Number(add[1]);
-      const b = Number(add[2]);
-      return a + " plus " + b + " equals " +
-        (a + b) + ", Master.";
-    }
-
-    // Subtraction
-    const subtract = clean.match(/^(\d+)\s*-\s*(\d+)$/);
-
-    if (subtract) {
-      const a = Number(subtract[1]);
-      const b = Number(subtract[2]);
-      return a + " minus " + b + " equals " +
-        (a - b) + ", Master.";
-    }
-
-    // Division
-    const divide = clean.match(/^(\d+)\s*\/\s*(\d+)$/);
-
-    if (divide) {
-      const a = Number(divide[1]);
-      const b = Number(divide[2]);
-
-      if (b === 0) {
-        return "Division by zero is undefined, Master.";
-      }
-
-      return a + " divided by " + b + " equals " +
-        (a / b) + ", Master.";
-    }
-
-    // Time
     if (clean.includes("what time")) {
       return "The current time is " +
         new Date().toLocaleTimeString() + ", Master.";
     }
 
-    // Date
-    if (
-      clean.includes("what date") ||
-      clean.includes("today's date") ||
-      clean.includes("todays date")
-    ) {
+    if (clean.includes("what date") || clean.includes("today's date")) {
       return "Today's date is " +
         new Date().toLocaleDateString() + ", Master.";
     }
 
-    // Thanks
+    return null;
+  }
+
+  // =====================================
+  // AI CONNECTION
+  // =====================================
+
+  let busy = false;
+
+  async function askAI(message) {
     if (
-      clean.includes("thank you") ||
-      clean === "thanks"
+      !API_URL ||
+      API_URL.includes("PASTE_YOUR_REPLIT")
     ) {
-      return "You're welcome, Master. Always ready to assist.";
+      return {
+        error: "My AI connection has not been configured yet. My backend URL is missing."
+      };
     }
 
-    // Goodbye
-    if (
-      clean === "bye" ||
-      clean.includes("goodbye") ||
-      clean.includes("see you")
-    ) {
-      return "Until next time, Master. KALVIN standing by.";
+    const response = await fetch(
+      API_URL.replace(/\/+$/, "") + "/api/chat",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          messages: [
+            ...history,
+            { role: "user", content: message }
+          ].slice(-12),
+          memory: getPersonalMemory()
+        })
+      }
+    );
+
+    let data;
+
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error("The AI server returned an invalid response.");
     }
 
-    return "I'm afraid I don't have that information in my current programmed knowledge, Master. Please ask me another question.";
+    if (!response.ok) {
+      throw new Error(data.error || "AI server error.");
+    }
+
+    if (!data.reply) {
+      throw new Error("The AI server did not return a reply.");
+    }
+
+    return { reply: data.reply };
   }
 
   // =====================================
   // SEND MESSAGE
   // =====================================
 
-  function sendMessage() {
-    const message = input.value.trim();
+  async function sendMessage() {
+    const text = input.value.trim();
 
-    if (!message) return;
+    if (!text || busy) return;
 
-    addMessage("MASTER", message);
+    busy = true;
+    sendButton.disabled = true;
+
+    addMessage("MASTER", text);
     input.value = "";
 
-    const answer = getResponse(message);
-    reply(answer);
+    status.textContent = "PROCESSING...";
+
+    try {
+      const localAnswer = getLocalResponse(text);
+
+      if (localAnswer) {
+        history.push(
+          { role: "user", content: text },
+          { role: "assistant", content: localAnswer }
+        );
+
+        history = history.slice(-20);
+        saveHistory();
+
+        reply(localAnswer);
+        status.textContent = "SYSTEM ONLINE";
+        return;
+      }
+
+      status.textContent = "THINKING...";
+
+      const result = await askAI(text);
+
+      if (result.error) {
+        reply(result.error);
+      } else {
+        history.push(
+          { role: "user", content: text },
+          { role: "assistant", content: result.reply }
+        );
+
+        history = history.slice(-20);
+        saveHistory();
+
+        reply(result.reply);
+      }
+
+      status.textContent = "SYSTEM ONLINE";
+
+    } catch (error) {
+      console.error("KALVIN AI ERROR:", error);
+
+      reply(
+        "I am currently unable to reach my intelligence engine. " +
+        error.message
+      );
+
+      status.textContent = "CONNECTION ERROR";
+
+    } finally {
+      busy = false;
+      sendButton.disabled = false;
+      input.focus();
+    }
   }
 
   sendButton.addEventListener("click", sendMessage);
 
-  input.addEventListener("keydown", function(event) {
-    if (event.key === "Enter") {
-      sendMessage();
-    }
+  input.addEventListener("keydown", event => {
+    if (event.key === "Enter") sendMessage();
   });
 
   // =====================================
-  // VOICE INPUT
+  // VOICE CONTROLS
+  // =====================================
+
+  const voiceButton = document.getElementById("kalvin-voice");
+
+  if (voiceButton) {
+    voiceButton.addEventListener("click", () => {
+      voiceEnabled = !voiceEnabled;
+
+      voiceButton.textContent = voiceEnabled
+        ? "VOICE ON"
+        : "VOICE OFF";
+
+      if (!voiceEnabled) {
+        window.speechSynthesis?.cancel();
+      }
+    });
+  }
+
+  const stopButton = document.getElementById("kalvin-stop");
+
+  if (stopButton) {
+    stopButton.addEventListener("click", () => {
+      window.speechSynthesis?.cancel();
+    });
+  }
+
+  // =====================================
+  // VOICE RECOGNITION
   // =====================================
 
   const Recognition =
     window.SpeechRecognition ||
     window.webkitSpeechRecognition;
 
-  if (Recognition) {
+  if (Recognition && micButton) {
     const recognition = new Recognition();
 
     recognition.lang = "en-US";
     recognition.continuous = false;
     recognition.interimResults = false;
 
-    micButton.addEventListener("click", function() {
+    let listening = false;
+
+    micButton.addEventListener("click", () => {
+      if (listening || busy) return;
+
       try {
         recognition.start();
-        status.textContent = "LISTENING";
+        listening = true;
+        status.textContent = "LISTENING...";
       } catch (error) {
         status.textContent = "VOICE BUSY";
       }
     });
 
-    recognition.onresult = function(event) {
+    recognition.onresult = event => {
       input.value = event.results[0][0].transcript;
       sendMessage();
     };
 
-    recognition.onerror = function() {
+    recognition.onerror = () => {
       status.textContent = "VOICE UNAVAILABLE";
     };
 
-    recognition.onend = function() {
-      status.textContent = "SYSTEM ONLINE";
+    recognition.onend = () => {
+      listening = false;
+
+      if (!busy) {
+        status.textContent = "SYSTEM ONLINE";
+      }
     };
-  } else {
+
+  } else if (micButton) {
     micButton.disabled = true;
-    micButton.title = "Voice recognition is not supported in this browser.";
+    micButton.title = "Voice recognition unavailable.";
+  }
+
+  // =====================================
+  // CLEAR CONVERSATION
+  // =====================================
+
+  const clearButton = document.getElementById("kalvin-clear");
+
+  if (clearButton) {
+    clearButton.addEventListener("click", () => {
+      chat.innerHTML = "";
+      history = [];
+      saveHistory();
+      reply("Conversation cleared, Master. My personal profile remains available.");
+    });
   }
 
   // =====================================
@@ -369,12 +506,16 @@
 
   status.textContent = "SYSTEM ONLINE";
 
-  setTimeout(function() {
-    reply(
-      "Welcome back, Master Sam. KALVIN systems are online. All functions are operational. How may I assist you today?"
-    );
-  }, 700);
+  if (!sessionStorage.getItem("kalvinWelcomed")) {
+    sessionStorage.setItem("kalvinWelcomed", "true");
 
-  console.log("KALVIN initialized successfully.");
+    setTimeout(() => {
+      reply(
+        "Welcome back, Master Sam. KALVIN systems are online. How may I assist you today?"
+      );
+    }, 700);
+  }
+
+  console.log("KALVIN 2.0 initialized successfully.");
 
 })();
