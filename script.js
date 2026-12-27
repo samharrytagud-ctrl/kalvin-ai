@@ -1,159 +1,98 @@
 
 (() => {
-  "use strict";
+"use strict";
 
-  if (window.kalvinStarted) return;
-  window.kalvinStarted = true;
+if (window.kalvinStarted) return;
+window.kalvinStarted = true;
 
-  // YOUR DEPLOYED REPLIT BACKEND URL
-  const API_URL = "PASTE_YOUR_REPLIT_URL_HERE";
+const API_URL = "PASTE_YOUR_REPLIT_BACKEND_URL_HERE";
 
-  const chat = document.getElementById("kalvin-chat");
-  const input = document.getElementById("kalvin-input");
-  const sendButton = document.getElementById("kalvin-send");
-  const micButton = document.getElementById("kalvin-mic");
-  const status = document.getElementById("kalvin-status");
+const $ = id => document.getElementById(id);
+const chat = $("chat");
+const input = $("message");
+const status = $("status");
+const robot = $("robot");
+const send = $("send");
+const memory = $("memory");
 
-  if (!chat || !input || !sendButton || !status) {
-    console.error("KALVIN: Missing HTML elements.");
-    window.kalvinStarted = false;
+let voiceOn = true;
+let busy = false;
+let history = [];
+
+try {
+  history = JSON.parse(localStorage.getItem("kalvinHistory") || "[]");
+  if (!Array.isArray(history)) history = [];
+} catch {
+  history = [];
+}
+
+memory.value = localStorage.getItem("kalvinMemory") || "";
+
+function saveHistory() {
+  localStorage.setItem("kalvinHistory", JSON.stringify(history.slice(-12)));
+}
+
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = (type === "bot" ? "KALVIN: " : "YOU: ") + text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function speak(text) {
+  if (!voiceOn || !("speechSynthesis" in window)) return;
+
+  speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "en-US";
+  speech.rate = 0.94;
+  speech.pitch = 0.78;
+
+  const voices = speechSynthesis.getVoices();
+  const maleVoice = voices.find(v =>
+    v.lang.startsWith("en") && /male/i.test(v.name)
+  );
+
+  if (maleVoice) speech.voice = maleVoice;
+
+  speech.onstart = () => robot.classList.add("speaking");
+  speech.onend = () => robot.classList.remove("speaking");
+  speech.onerror = () => robot.classList.remove("speaking");
+
+  speechSynthesis.speak(speech);
+}
+
+async function askKalvin() {
+  const question = input.value.trim();
+
+  if (!question || busy) return;
+
+  if (!API_URL.startsWith("https://") ||
+      API_URL.includes("PASTE_YOUR")) {
+    addMessage("My AI engine is not connected yet, Master.", "bot");
     return;
   }
 
-  // PERSONAL MEMORY
-  const memory = `
-  USER: Sam
-  Preferred title: Master
-  Creator of KALVIN AI.
-  Hobbies: Running and track and field.
-  Goals: Self-improvement and confidence.
+  busy = true;
+  send.disabled = true;
 
-  GWEN:
-  Sam has known Gwen since Grade 3.
-  Described as kind, funny and beautiful.
-  Enjoys doomscrolling.
-  Good at academics.
-  Someone Sam likes.
-  `;
+  addMessage(question, "user");
+  input.value = "";
 
-  // CHAT HISTORY
-  let history = [];
+  history.push({role:"user", content:question});
+  status.textContent = "THINKING...";
 
   try {
-    history = JSON.parse(
-      localStorage.getItem("kalvinHistory") || "[]"
-    );
-
-    if (!Array.isArray(history)) history = [];
-  } catch {
-    history = [];
-  }
-
-  history = history.filter(m =>
-    m && ["user", "assistant"].includes(m.role) &&
-    typeof m.content === "string"
-  ).slice(-20);
-
-  let busy = false;
-  let voiceEnabled = true;
-
-  // DISPLAY
-  function addMessage(sender, message) {
-    const box = document.createElement("div");
-    box.className =
-      sender === "MASTER" ? "message master" : "message kalvin";
-
-    const heading = document.createElement("strong");
-    heading.textContent = sender;
-
-    const content = document.createElement("div");
-    content.textContent = message;
-
-    box.append(heading, content);
-    chat.appendChild(box);
-    chat.scrollTop = chat.scrollHeight;
-  }
-
-  // VOICE
-  function speak(message) {
-    if (!voiceEnabled || !window.speechSynthesis) return;
-
-    speechSynthesis.cancel();
-
-    const utterance = new SpeechSynthesisUtterance(message);
-    utterance.lang = "en-US";
-    utterance.rate = 0.92;
-    utterance.pitch = 0.78;
-
-    const robot = document.getElementById("robot");
-
-    utterance.onstart = () => robot?.classList.add("speaking");
-    utterance.onend = () => robot?.classList.remove("speaking");
-    utterance.onerror = () => robot?.classList.remove("speaking");
-
-    speechSynthesis.speak(utterance);
-  }
-
-  function reply(message) {
-    addMessage("KALVIN", message);
-    speak(message);
-  }
-
-  // LOCAL MATH
-  function calculate(text) {
-    const clean = text.toLowerCase().trim();
-
-    const match = clean.match(
-      /^(\d+)\s*(?:x|\*|times|\+|-|\/)\s*(\d+)$/
-    );
-
-    if (!match) return null;
-
-    const a = Number(match[1]);
-    const b = Number(match[2]);
-
-    if (/\bx\b|\*|times/.test(clean)) {
-      return `${a} times ${b} equals ${a * b}, Master.`;
-    }
-
-    if (clean.includes("+")) {
-      return `${a} plus ${b} equals ${a + b}, Master.`;
-    }
-
-    if (clean.includes("-")) {
-      return `${a} minus ${b} equals ${a - b}, Master.`;
-    }
-
-    if (clean.includes("/")) {
-      if (b === 0) return "Division by zero is undefined, Master.";
-      return `${a} divided by ${b} equals ${a / b}, Master.`;
-    }
-
-    return null;
-  }
-
-  // AI CONNECTION
-  async function askAI(question) {
-    if (
-      !API_URL.startsWith("https://") ||
-      API_URL.includes("PASTE_YOUR")
-    ) {
-      throw new Error("Backend URL is not configured.");
-    }
-
     const response = await fetch(
       API_URL.replace(/\/+$/, "") + "/api/chat",
       {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          messages: [
-            ...history,
-            { role: "user", content: question }
-          ].slice(-12),
-          memory
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          messages:history.slice(-12),
+          memory:memory.value
         })
       }
     );
@@ -161,152 +100,74 @@
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || "AI connection failed.");
+      throw new Error(data.error || "AI connection failed");
     }
 
-    if (!data.reply) {
-      throw new Error("Empty AI response.");
-    }
+    const reply = String(data.reply || "I have no response.");
 
-    return data.reply;
+    history.push({role:"assistant", content:reply});
+    history = history.slice(-12);
+    saveHistory();
+
+    addMessage(reply, "bot");
+    status.textContent = "SYSTEM ONLINE";
+    speak(reply);
+
+  } catch(error) {
+    history.pop();
+    saveHistory();
+    addMessage("Connection error: " + error.message, "bot");
+    status.textContent = "CONNECTION ERROR";
+  } finally {
+    busy = false;
+    send.disabled = false;
+    input.focus();
   }
+}
 
-  // SEND
-  async function sendMessage() {
-    const question = input.value.trim();
+send.addEventListener("click", askKalvin);
 
-    if (!question || busy) return;
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter") askKalvin();
+});
 
-    busy = true;
-    sendButton.disabled = true;
+$("voice").addEventListener("click", () => {
+  voiceOn = !voiceOn;
+  $("voice").textContent = voiceOn ? "🔊 VOICE ON" : "🔇 VOICE OFF";
 
-    addMessage("MASTER", question);
-    input.value = "";
-    status.textContent = "THINKING...";
-
-    try {
-      let answer = calculate(question);
-
-      if (!answer) {
-        answer = await askAI(question);
-      }
-
-      history.push(
-        { role: "user", content: question },
-        { role: "assistant", content: answer }
-      );
-
-      history = history.slice(-20);
-
-      try {
-        localStorage.setItem(
-          "kalvinHistory",
-          JSON.stringify(history)
-        );
-      } catch (error) {
-        console.warn("Could not save chat history.");
-      }
-
-      reply(answer);
-      status.textContent = "SYSTEM ONLINE";
-
-    } catch (error) {
-      console.error(error);
-      reply(
-        "I'm having trouble connecting to my intelligence engine. " +
-        error.message
-      );
-      status.textContent = "CONNECTION ERROR";
-
-    } finally {
-      busy = false;
-      sendButton.disabled = false;
-      input.focus();
-    }
+  if (!voiceOn) {
+    speechSynthesis.cancel();
+    robot.classList.remove("speaking");
   }
+});
 
-  sendButton.addEventListener("click", sendMessage);
+$("stop").addEventListener("click", () => {
+  speechSynthesis.cancel();
+  robot.classList.remove("speaking");
+});
 
-  input.addEventListener("keydown", event => {
-    if (event.key === "Enter") sendMessage();
-  });
+$("clear").addEventListener("click", () => {
+  chat.innerHTML = "";
+  history = [];
+  saveHistory();
+});
 
-  // VOICE TOGGLE
-  const voiceButton = document.getElementById("kalvin-voice");
+$("saveMemory").addEventListener("click", () => {
+  localStorage.setItem("kalvinMemory", memory.value);
+  status.textContent = "MEMORY SAVED";
+});
 
-  if (voiceButton) {
-    voiceButton.addEventListener("click", () => {
-      voiceEnabled = !voiceEnabled;
-      voiceButton.textContent = voiceEnabled ? "VOICE ON" : "VOICE OFF";
-
-      if (!voiceEnabled) speechSynthesis.cancel();
-    });
+history.forEach(item => {
+  if (item.role === "user" || item.role === "assistant") {
+    addMessage(item.content, item.role === "user" ? "user" : "bot");
   }
+});
 
-  // STOP SPEAKING
-  const stopButton = document.getElementById("kalvin-stop");
-
-  if (stopButton) {
-    stopButton.addEventListener("click", () => {
-      speechSynthesis.cancel();
-    });
-  }
-
-  // VOICE INPUT
-  const Recognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
-
-  if (Recognition && micButton) {
-    const recognition = new Recognition();
-    let listening = false;
-
-    recognition.lang = "en-US";
-    recognition.continuous = false;
-
-    micButton.addEventListener("click", () => {
-      if (listening || busy) return;
-
-      try {
-        recognition.start();
-        listening = true;
-        status.textContent = "LISTENING...";
-      } catch {
-        status.textContent = "VOICE BUSY";
-      }
-    });
-
-    recognition.onresult = event => {
-      input.value = event.results[0][0].transcript;
-      sendMessage();
-    };
-
-    recognition.onerror = () => {
-      status.textContent = "VOICE ERROR";
-    };
-
-    recognition.onend = () => {
-      listening = false;
-      if (!busy) status.textContent = "SYSTEM ONLINE";
-    };
-
-  } else if (micButton) {
-    micButton.disabled = true;
-  }
-
-  // STARTUP
-  status.textContent = "SYSTEM ONLINE";
-
-  if (!sessionStorage.getItem("kalvinWelcomed")) {
-    sessionStorage.setItem("kalvinWelcomed", "true");
-
-    setTimeout(() => {
-      reply(
-        "Welcome back, Master Sam. KALVIN is online. How may I assist you?"
-      );
-    }, 700);
-  }
-
-  console.log("KALVIN AI initialized.");
+if (!history.length) {
+  const greeting = "Good day, Master. KALVIN systems are online. How may I assist you?";
+  addMessage(greeting, "bot");
+  history.push({role:"assistant", content:greeting});
+  saveHistory();
+}
 
 })();
