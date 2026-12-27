@@ -12,251 +12,714 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(ellipse at 50% 20%, #39201d 0%, #101827 48%, #050911 100%);
+  padding: 20px;
+  display: grid;
+  place-items: center;
   color: #eaf5ff;
   font-family: Arial, sans-serif;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 18px;
+  background:
+    radial-gradient(ellipse at 50% 10%, #4a1b20, transparent 48%),
+    linear-gradient(145deg, #030711, #101b2d 60%, #050811);
 }
 
 .app {
   width: 100%;
-  max-width: 850px;
-  background: rgba(7, 15, 27, .97);
-  border: 1px solid #b98b45;
-  border-radius: 22px;
+  max-width: 900px;
   overflow: hidden;
-  box-shadow: 0 0 35px #000, 0 0 22px rgba(35, 193, 255, .15);
+  border: 1px solid #c89b51;
+  border-radius: 20px;
+  background: #081321;
+  box-shadow: 0 0 35px #000, 0 0 25px #0879b455;
 }
 
-.top {
+.header {
+  position: relative;
+  padding: 28px 15px 20px;
   text-align: center;
-  padding: 28px 15px 22px;
-  background: linear-gradient(145deg, #40130f, #171e2d 65%, #0b1525);
-  border-bottom: 1px solid #bd914d;
+  background: linear-gradient(135deg, #551b1c, #172438 75%);
+  border-bottom: 1px solid #c89b51;
+}
+
+.header:before,
+.header:after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 20%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #d5a754);
+}
+
+.header:before { left: 0; }
+.header:after {
+  right: 0;
+  transform: rotate(180deg);
 }
 
 .armor {
   position: relative;
-  width: 170px;
-  height: 150px;
-  margin: 0 auto 12px;
+  width: 190px;
+  height: 205px;
+  margin: 0 auto 5px;
+  filter: drop-shadow(0 0 15px #cf352c66);
 }
 
 .helmet {
   position: absolute;
   top: 5px;
-  left: 35px;
-  width: 100px;
-  height: 100px;
-  background: linear-gradient(145deg, #e34b32, #761c19 55%, #35151a);
-  border: 4px solid #c89a4f;
+  left: 37px;
+  width: 116px;
+  height: 139px;
+  border: 5px solid #d9aa59;
   border-radius: 43% 43% 35% 35%;
-  clip-path: polygon(15% 0,85% 0,100% 25%,88% 85%,50% 100%,12% 85%,0 25%);
-  box-shadow: 0 0 20px #b72c22;
+  background: linear-gradient(140deg, #ff6849, #b32b26 55%, #57191f);
+  clip-path: polygon(15% 0,85% 0,100% 25%,90% 83%,50% 100%,10% 83%,0 25%);
+  box-shadow: inset 0 0 15px #ffb36a;
+  animation: armorGlow 3s infinite alternate;
+}
+
+.helmet:after {
+  content: "";
+  position: absolute;
+  left: 13%;
+  right: 13%;
+  top: 7%;
+  height: 12%;
+  border-top: 3px solid #f7d28c;
+  opacity: .7;
 }
 
 .eye {
   position: absolute;
-  top: 42px;
-  width: 26px;
-  height: 8px;
-  background: #49e5ff;
-  box-shadow: 0 0 13px #24cfff;
-  border-radius: 8px;
+  z-index: 3;
+  top: 59px;
+  width: 30px;
+  height: 10px;
+  background: #83f5ff;
+  border-radius: 50%;
+  box-shadow: 0 0 9px #35d9ff, 0 0 22px #35d9ff;
+  transform: skew(-18deg);
 }
 
-.eye.left { left: 53px; }
-.eye.right { right: 53px; }
+.eye.left { left: 54px; }
+.eye.right { right: 54px; }
 
 .jaw {
   position: absolute;
-  top: 83px;
-  left: 58px;
-  width: 54px;
-  height: 35px;
-  background: linear-gradient(135deg, #d5a14e, #6e3825);
-  border: 2px solid #e2b966;
-  clip-path: polygon(12% 0,88% 0,100% 55%,50% 100%,0 55%);
+  z-index: 4;
+  top: 92px;
+  left: 60px;
+  width: 70px;
+  height: 49px;
+  border: 3px solid #e2b65e;
+  background: linear-gradient(145deg, #f3bd69, #77402e);
+  clip-path: polygon(8% 0,92% 0,100% 57%,50% 100%,0 57%);
+}
+
+.mouth {
+  position: absolute;
+  z-index: 6;
+  top: 110px;
+  left: 84px;
+  width: 22px;
+  height: 5px;
+  border: 2px solid #09101a;
+  border-radius: 40%;
+  background: #02060c;
+  transform-origin: center;
 }
 
 .reactor {
   position: absolute;
-  bottom: 0;
-  left: 67px;
-  width: 36px;
-  height: 36px;
+  z-index: 7;
+  left: 81px;
+  bottom: 8px;
+  width: 28px;
+  height: 28px;
+  border: 4px solid #d4a44f;
   border-radius: 50%;
-  background: radial-gradient(circle, #ffffff 0%, #4deaff 35%, #0879c4 70%);
-  border: 4px solid #c99b4e;
-  box-shadow: 0 0 12px #28d8ff, 0 0 25px #1388dc;
+  background: radial-gradient(circle, white, #65efff 40%, #0874ca);
+  box-shadow: 0 0 14px #35d9ff, 0 0 30px #168cff;
+}
+
+.armor.talking .mouth {
+  animation: speakMouth .17s infinite alternate ease-in-out;
+}
+
+.armor.talking .eye {
+  animation: eyePulse .5s infinite alternate;
+}
+
+.armor.talking .reactor {
+  animation: reactorPulse .4s infinite alternate;
+}
+
+@keyframes speakMouth {
+  from { height: 4px; transform: scaleY(1); }
+  to {
+    height: 21px;
+    transform: scaleY(1.15);
+    box-shadow: 0 0 10px #35d9ff;
+  }
+}
+
+@keyframes eyePulse {
+  to { box-shadow: 0 0 22px #35d9ff; }
+}
+
+@keyframes reactorPulse {
+  to { box-shadow: 0 0 25px #35d9ff, 0 0 40px #168cff; }
+}
+
+@keyframes armorGlow {
+  to { filter: brightness(1.3); }
 }
 
 h1 {
-  margin: 7px 0;
-  color: #e8bc70;
-  letter-spacing: 8px;
-  font-size: 30px;
+  margin: 5px 0;
+  color: #eac47d;
+  font-size: 34px;
+  letter-spacing: 10px;
+  text-shadow: 0 0 15px #c58d43;
 }
 
 .subtitle {
-  color: #9eafc2;
-  font-size: 11px;
+  color: #9db5cd;
+  font-size: 10px;
   letter-spacing: 3px;
 }
 
 .status {
   margin-top: 13px;
-  color: #50edb4;
-  font-size: 12px;
-  letter-spacing: 3px;
-}
-
-.status::before {
-  content: "● ";
+  color: #56edb6;
+  font-size: 11px;
+  letter-spacing: 2px;
 }
 
 .chat {
-  height: 370px;
+  height: 390px;
   overflow-y: auto;
-  padding: 18px;
-  background: linear-gradient(180deg, #091321, #07101c);
+  padding: 20px;
+  background: #070e19;
 }
 
 .message {
   margin: 12px 0;
-  padding: 13px 15px;
-  border-radius: 12px;
-  line-height: 1.5;
+  padding: 13px;
+  border-radius: 10px;
+  line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.message.master {
+.master {
   margin-left: 35px;
-  background: #1a2b40;
-  border-right: 3px solid #d3a452;
+  background: #1a2c43;
+  border-right: 3px solid #d5a754;
 }
 
-.message.kalvin {
-  margin-right: 20px;
-  background: #12243a;
+.kalvin {
+  margin-right: 25px;
+  background: #14283d;
   border-left: 3px solid #35d9ff;
 }
 
 .message strong {
   display: block;
-  color: #54ddff;
   margin-bottom: 5px;
-  font-size: 12px;
-  letter-spacing: 1px;
+  color: #55ddff;
+  font-size: 11px;
+  letter-spacing: 2px;
 }
 
-.message.master strong {
-  color: #e8bc70;
-}
+.master strong { color: #eac47d; }
 
 .controls {
   display: flex;
   gap: 9px;
   padding: 15px;
-  background: #111d2d;
-  border-top: 1px solid #293b50;
+  background: #111e2e;
 }
 
 input {
   flex: 1;
   min-width: 0;
   padding: 14px;
-  border: 1px solid #526b84;
-  border-radius: 10px;
-  background: #07111e;
   color: white;
-  font-size: 15px;
+  background: #07111e;
+  border: 1px solid #50677e;
+  border-radius: 9px;
   outline: none;
+  font-size: 15px;
 }
 
-input:focus {
-  border-color: #35d9ff;
-  box-shadow: 0 0 9px #1689bd;
-}
+input:focus { border-color: #35d9ff; }
 
 button {
   padding: 12px 16px;
   border: 1px solid #d3a452;
   border-radius: 9px;
+  background: linear-gradient(135deg, #8f211d, #bd8139);
   color: white;
-  background: linear-gradient(135deg, #9d2921, #bd8036);
   font-weight: bold;
   cursor: pointer;
 }
 
-button:hover {
-  filter: brightness(1.2);
-}
-
-button:active {
-  transform: scale(.97);
-}
+button:hover { filter: brightness(1.2); }
+button:disabled { opacity: .5; cursor: not-allowed; }
 
 .footer {
   padding: 13px;
   text-align: center;
-  color: #738ba4;
+  background: #0b1523;
+  color: #8196ad;
   font-size: 10px;
-  letter-spacing: 3px;
-  background: #0b1422;
+  letter-spacing: 2px;
 }
 
-@media(max-width: 500px) {
-  body { padding: 8px; }
+@media(max-width: 520px) {
   .controls { flex-wrap: wrap; }
   input { flex-basis: 100%; }
   .chat { height: 55vh; }
-  h1 { font-size: 24px; }
 }
 </style>
 </head>
 
 <body>
+
 <div class="app">
 
-  <header class="top">
-    <div class="armor">
-      <div class="helmet"></div>
-      <div class="eye left"></div>
-      <div class="eye right"></div>
-      <div class="jaw"></div>
-      <div class="reactor"></div>
-    </div>
+<header class="header">
 
-    <h1>KALVIN</h1>
-    <div class="subtitle">PERSONAL ARTIFICIAL INTELLIGENCE</div>
-    <div class="status" id="kalvin-status">SYSTEM ONLINE</div>
-  </header>
-
-  <main class="chat" id="kalvin-chat"></main>
-
-  <div class="controls">
-    <input
-      id="kalvin-input"
-      type="text"
-      placeholder="Speak to KALVIN, Master..."
-      autocomplete="off"
-    >
-    <button id="kalvin-send">SEND</button>
-    <button id="kalvin-mic" title="Voice input">🎙</button>
+  <div class="armor" id="armor">
+    <div class="helmet"></div>
+    <div class="eye left"></div>
+    <div class="eye right"></div>
+    <div class="jaw"></div>
+    <div class="mouth"></div>
+    <div class="reactor"></div>
   </div>
 
-  <footer class="footer">
-    KALVIN AI • SYSTEMS OPERATIONAL
-  </footer>
+  <h1>KALVIN</h1>
+  <div class="subtitle">PERSONAL ARTIFICIAL INTELLIGENCE</div>
+  <div class="status" id="status">SYSTEM ONLINE</div>
+
+</header>
+
+<main class="chat" id="chat"></main>
+
+<div class="controls">
+  <input id="userInput" placeholder="Talk to KALVIN, Master..." autocomplete="off">
+  <button id="sendButton">SEND</button>
+  <button id="micButton" title="Voice input">🎙</button>
+</div>
+
+<footer class="footer">
+  KALVIN AI • ALL SYSTEMS OPERATIONAL
+</footer>
 
 </div>
 
-<script src="script.js" defer></script>
+<script>
+"use strict";
+
+// =====================================
+// PROFILE MEMORY
+// =====================================
+
+const profile = {
+  name: "Sam",
+  title: "Master",
+  creator: "Sam",
+  hobbies: ["running", "track and field"],
+  goals: ["self-improvement", "confidence"],
+  project: "KALVIN AI"
+};
+
+const gwen = {
+  name: "Gwen",
+  knownSince: "Grade 3",
+  description: "kind, funny, and beautiful",
+  interests: "doomscrolling",
+  strengths: "good at academics"
+};
+
+// =====================================
+// ELEMENTS
+// =====================================
+
+const chat = document.getElementById("chat");
+const input = document.getElementById("userInput");
+const sendButton = document.getElementById("sendButton");
+const micButton = document.getElementById("micButton");
+const status = document.getElementById("status");
+const armor = document.getElementById("armor");
+
+// =====================================
+// CHAT
+// =====================================
+
+function addMessage(sender, message) {
+  const box = document.createElement("div");
+  box.className = "message " +
+    (sender === "MASTER" ? "master" : "kalvin");
+
+  const heading = document.createElement("strong");
+  heading.textContent = sender;
+
+  const content = document.createElement("div");
+  content.textContent = message;
+
+  box.appendChild(heading);
+  box.appendChild(content);
+  chat.appendChild(box);
+
+  chat.scrollTop = chat.scrollHeight;
+}
+
+// =====================================
+// VOICE AND MOUTH ANIMATION
+// =====================================
+
+function speak(message) {
+  if (!("speechSynthesis" in window)) return;
+
+  window.speechSynthesis.cancel();
+  armor.classList.remove("talking");
+
+  const utterance = new SpeechSynthesisUtterance(message);
+
+  utterance.lang = "en-US";
+  utterance.rate = 0.90;
+  utterance.pitch = 0.78;
+  utterance.volume = 1;
+
+  utterance.onstart = function() {
+    armor.classList.add("talking");
+    status.textContent = "SPEAKING";
+  };
+
+  function stopTalking() {
+    armor.classList.remove("talking");
+    status.textContent = "SYSTEM ONLINE";
+  }
+
+  utterance.onend = stopTalking;
+  utterance.onerror = stopTalking;
+
+  window.speechSynthesis.speak(utterance);
+}
+
+function reply(message) {
+  addMessage("KALVIN", message);
+  speak(message);
+}
+
+// =====================================
+// NUMBERS
+// =====================================
+
+const numberWords = {
+  zero: 0, one: 1, two: 2, three: 3,
+  four: 4, five: 5, six: 6, seven: 7,
+  eight: 8, nine: 9, ten: 10,
+  eleven: 11, twelve: 12
+};
+
+function getNumber(value) {
+  if (Object.prototype.hasOwnProperty.call(numberWords, value)) {
+    return numberWords[value];
+  }
+
+  if (/^\d+$/.test(value)) return Number(value);
+
+  return null;
+}
+
+// =====================================
+// MULTIPLICATION
+// =====================================
+
+function multiplicationTable(number) {
+  let result = "Certainly, Master. Here is the " +
+    number + " times table.\n";
+
+  for (let i = 1; i <= 12; i++) {
+    result += number + " times " + i +
+      " equals " + number * i + ".\n";
+  }
+
+  return result.trim();
+}
+
+// =====================================
+// RESPONSE ENGINE
+// =====================================
+
+function getResponse(message) {
+  const text = message.toLowerCase()
+    .trim()
+    .replace(/[.,!?]/g, "");
+
+  const words = text.split(/\s+/);
+
+  // IDENTITY
+  if (
+    text === "who am i" ||
+    text === "what is my name" ||
+    text === "whats my name" ||
+    text === "do you know me"
+  ) {
+    return "You are Sam, my creator and Master. Your hobbies include running and track and field. Your goals are self-improvement and confidence. I am KALVIN, your personal AI assistant.";
+  }
+
+  if (
+    text.includes("who created you") ||
+    text.includes("who made you") ||
+    text.includes("who is your creator")
+  ) {
+    return "I was created by Sam, my Master. He is the creator of KALVIN AI.";
+  }
+
+  if (
+    text === "who are you" ||
+    text === "what are you" ||
+    text === "what is your name"
+  ) {
+    return "I am KALVIN, Master Sam's personal AI assistant. All systems are operational.";
+  }
+
+  // HOBBIES
+  if (
+    text.includes("my hobby") ||
+    text.includes("my hobbies") ||
+    text.includes("what do i enjoy")
+  ) {
+    return "Your hobbies include running and track and field, Master.";
+  }
+
+  if (
+    text.includes("what sport") ||
+    text.includes("which sport") ||
+    text.includes("what do i play")
+  ) {
+    return "You are interested in track and field, Master.";
+  }
+
+  if (
+    text.includes("my goals") ||
+    text.includes("what are my goals")
+  ) {
+    return "Your goals are self-improvement and building confidence, Master.";
+  }
+
+  // GWEN
+  if (
+    text.includes("who is gwen") ||
+    text.includes("tell me about gwen") ||
+    text.includes("what do you know about gwen")
+  ) {
+    return "Gwen is someone you have known since " +
+      gwen.knownSince + ", Master. You described her as " +
+      gwen.description + ". She enjoys " + gwen.interests +
+      " and is " + gwen.strengths +
+      ". You told me she is someone you like.";
+  }
+
+  if (
+    text.includes("what does gwen like") ||
+    text.includes("gwen hobbies") ||
+    text.includes("gwen hobby")
+  ) {
+    return "You told me Gwen enjoys doomscrolling, Master.";
+  }
+
+  if (
+    text.includes("how long have i known gwen") ||
+    text.includes("when did i meet gwen")
+  ) {
+    return "You have known Gwen since Grade 3, Master.";
+  }
+
+  // GREETINGS
+  if (
+    /^(hi|hello|hey|yo|wassup|sup|good morning|good afternoon|good evening)$/.test(text)
+  ) {
+    return "Greetings, Master Sam. KALVIN is online and ready to assist. How may I help you today?";
+  }
+
+  if (text.includes("how are you")) {
+    return "All systems are functioning normally, Master. Thank you for asking.";
+  }
+
+  // MULTIPLICATION TABLE
+  if (
+    text.includes("multiplication table") ||
+    text.includes("times table") ||
+    text.includes("recite table") ||
+    text.includes("recite multiplication")
+  ) {
+    const number = words.map(getNumber).find(
+      n => n !== null && n >= 1 && n <= 12
+    );
+
+    if (number !== undefined) return multiplicationTable(number);
+
+    return "Certainly, Master. Which multiplication table should I recite? I know tables 1 through 12.";
+  }
+
+  // MULTIPLICATION QUESTION
+  const multiply = text.match(
+    /(?:what is |whats |calculate )?(\w+)\s*(?:x|\*|times)\s*(\w+)/
+  );
+
+  if (multiply) {
+    const a = getNumber(multiply[1]);
+    const b = getNumber(multiply[2]);
+
+    if (a !== null && b !== null) {
+      return a + " times " + b + " equals " +
+        (a * b) + ", Master.";
+    }
+  }
+
+  // ADDITION
+  const add = text.match(/(\d+)\s*\+\s*(\d+)/);
+  if (add) {
+    return Number(add[1]) + " plus " + Number(add[2]) +
+      " equals " + (Number(add[1]) + Number(add[2])) +
+      ", Master.";
+  }
+
+  // SUBTRACTION
+  const subtract = text.match(/(\d+)\s*-\s*(\d+)/);
+  if (subtract) {
+    return Number(subtract[1]) + " minus " + Number(subtract[2]) +
+      " equals " + (Number(subtract[1]) - Number(subtract[2])) +
+      ", Master.";
+  }
+
+  // DIVISION
+  const divide = text.match(/(\d+)\s*\/\s*(\d+)/);
+  if (divide) {
+    const a = Number(divide[1]);
+    const b = Number(divide[2]);
+
+    if (b === 0) return "Division by zero is undefined, Master.";
+
+    return a + " divided by " + b + " equals " +
+      (a / b) + ", Master.";
+  }
+
+  // TIME AND DATE
+  if (text.includes("what time")) {
+    return "The current time is " +
+      new Date().toLocaleTimeString() + ", Master.";
+  }
+
+  if (
+    text.includes("what date") ||
+    text.includes("today's date") ||
+    text.includes("todays date")
+  ) {
+    return "Today's date is " +
+      new Date().toLocaleDateString() + ", Master.";
+  }
+
+  // THANKS AND GOODBYE
+  if (text.includes("thank you") || text === "thanks") {
+    return "You're welcome, Master. Always ready to assist.";
+  }
+
+  if (
+    text === "bye" ||
+    text.includes("goodbye") ||
+    text.includes("see you")
+  ) {
+    return "Until next time, Master. KALVIN standing by.";
+  }
+
+  return "I'm afraid I don't have that information in my current programmed knowledge, Master. Please ask me another question.";
+}
+
+// =====================================
+// SEND MESSAGE
+// =====================================
+
+function sendMessage() {
+  const message = input.value.trim();
+
+  if (!message) return;
+
+  addMessage("MASTER", message);
+  input.value = "";
+
+  reply(getResponse(message));
+}
+
+sendButton.addEventListener("click", sendMessage);
+
+input.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") sendMessage();
+});
+
+// =====================================
+// VOICE INPUT
+// =====================================
+
+const Recognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+if (Recognition && micButton) {
+  const recognition = new Recognition();
+
+  recognition.lang = "en-US";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  micButton.addEventListener("click", function() {
+    try {
+      recognition.start();
+      status.textContent = "LISTENING";
+    } catch (error) {
+      status.textContent = "VOICE BUSY";
+    }
+  });
+
+  recognition.onresult = function(event) {
+    input.value = event.results[0][0].transcript;
+    sendMessage();
+  };
+
+  recognition.onerror = function() {
+    status.textContent = "VOICE UNAVAILABLE";
+  };
+
+  recognition.onend = function() {
+    if (!armor.classList.contains("talking")) {
+      status.textContent = "SYSTEM ONLINE";
+    }
+  };
+} else {
+  micButton.disabled = true;
+  micButton.title = "Voice recognition is not supported in this browser.";
+}
+
+// =====================================
+// STARTUP
+// =====================================
+
+setTimeout(function() {
+  reply(
+    "Welcome back, Master Sam. KALVIN systems are online. All functions are operational. How may I assist you today?"
+  );
+}, 700);
+
+console.log("KALVIN AI initialized successfully.");
+
+</script>
+
 </body>
 </html>
+
