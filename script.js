@@ -9,13 +9,44 @@
 
   let pipWindow = null;
 
+  // KALVIN'S SAVED MEMORY ABOUT SAM
+  const defaultMemory = {
+    creator: "Sam",
+    nickname: "Master",
+    hobby: "Running",
+    sport: "Track and Field",
+    goals: "Self-improvement and building confidence",
+    personality: "Sometimes struggles with insecurity and appreciates encouragement",
+    gwen: {
+      name: "Gwen",
+      relationship: "Sam's old classmate from Grade 3",
+      qualities: ["beautiful", "kind", "funny"],
+      interests: ["doomscrolling"],
+      talent: "Good at academics",
+      importance: "Someone Sam likes"
+    }
+  };
+
+  let memory;
+
+  try {
+    const saved = localStorage.getItem("kalvinMemory");
+    memory = saved ? JSON.parse(saved) : defaultMemory;
+    localStorage.setItem("kalvinMemory", JSON.stringify(memory));
+  } catch (error) {
+    memory = defaultMemory;
+  }
+
   function speak(message) {
     if (!("speechSynthesis" in window)) return;
+
     speechSynthesis.cancel();
+
     const voice = new SpeechSynthesisUtterance(message);
     voice.lang = "en-US";
     voice.rate = 0.95;
     voice.pitch = 0.85;
+
     speechSynthesis.speak(voice);
   }
 
@@ -23,34 +54,149 @@
     const text = message.toLowerCase().trim();
     const words = text.replace(/[.,!?]/g, "").split(/\s+/);
 
-    if (["hello", "hi", "hey"].some(w => words.includes(w)))
-      return "Hello! How can I help you today?";
+    // SAM'S IDENTITY
+    if (
+      text.includes("who am i") ||
+      text.includes("do you know me") ||
+      text.includes("what is my name")
+    ) {
+      return "Of course, Master. Your name is Sam. You are my creator, a track and field athlete, and someone who is committed to self-improvement.";
+    }
+
+    if (
+      text.includes("who created you") ||
+      text.includes("who is your creator")
+    ) {
+      return "I was created by Sam, my developer and the person who brought me to life.";
+    }
+
+    if (
+      text.includes("what is my hobby") ||
+      text.includes("my hobbies")
+    ) {
+      return "Your main hobby is running, Master. You are also a track and field athlete.";
+    }
+
+    if (
+      text.includes("what is my goal") ||
+      text.includes("my goals")
+    ) {
+      return "Your goals include self-improvement, building confidence, and becoming a better version of yourself.";
+    }
+
+    if (
+      text.includes("am i insecure") ||
+      text.includes("what do you know about my personality")
+    ) {
+      return "I remember that you sometimes struggle with insecurity, Sam. But remember, your worth is not determined by your doubts. Keep working on yourself and recognize your progress.";
+    }
+
+    // GWEN'S INFORMATION
+    if (
+      text.includes("who is gwen") ||
+      text.includes("tell me about gwen") ||
+      text.includes("what do you know about gwen")
+    ) {
+      return "Gwen is someone important to you, Sam. She is your old classmate from Grade 3. You describe her as beautiful, kind, and funny. She enjoys doomscrolling and is good at academics.";
+    }
+
+    if (
+      text.includes("do i like gwen") ||
+      text.includes("who do i like") ||
+      text.includes("who is my crush")
+    ) {
+      return "You told me that you like Gwen, your old classmate from Grade 3. You have described her as beautiful, kind, and funny.";
+    }
+
+    if (text.includes("does gwen like me")) {
+      return "I don't know how Gwen feels, Sam. Only she can tell you that. Remember to respect her feelings and take things naturally.";
+    }
+
+    // GREETINGS
+    if (
+      ["hello", "hi", "hey", "yo", "wassup", "sup"].some(w =>
+        words.includes(w)
+      )
+    ) {
+      return "Hello, Master Sam. Good to have you back. How can I assist you today?";
+    }
+
     if (text.includes("good morning"))
-      return "Good morning! Have a productive day.";
+      return "Good morning, Master Sam. Ready for another productive day?";
+
     if (text.includes("good afternoon"))
-      return "Good afternoon! How may I assist you?";
+      return "Good afternoon, Master Sam. I hope your day is going well.";
+
+    if (text.includes("good evening"))
+      return "Good evening, Master. How may I assist you?";
+
     if (text.includes("your name") || text.includes("who are you"))
-      return "I am Kalvin, your personal AI assistant.";
-    if (text.includes("who created you"))
-      return "I was created by my developer.";
+      return "I am Kalvin, your personal AI assistant, created by Sam.";
+
     if (text.includes("how are you"))
-      return "I am functioning perfectly and ready to assist you.";
+      return "All systems operational, Master. Ready to assist.";
+
     if (text.includes("what can you do"))
-      return "I can chat, speak and recognize your voice.";
+      return "I can chat, speak, recognize your voice, perform calculations, and remember information about you.";
+
+    // MULTIPLICATION
+    if (
+      text.includes("multiplication table") ||
+      text.includes("times table") ||
+      text.includes("recite table")
+    ) {
+      const match = text.match(/\b([1-9]|1[0-2])\b/);
+      const number = match ? Number(match[0]) : 1;
+
+      let result = "Certainly, Master. Here is the " +
+        number + " times table. ";
+
+      for (let i = 1; i <= 12; i++) {
+        result += number + " times " + i + " equals " +
+          number * i + ". ";
+      }
+
+      return result;
+    }
+
+    // SIMPLE ARITHMETIC
+    const mathMatch = text.match(
+      /^(\d+)\s*(?:x|\*|times|\+|-|plus|minus)\s*(\d+)$/
+    );
+
+    if (mathMatch) {
+      const a = Number(mathMatch[1]);
+      const b = Number(mathMatch[2]);
+
+      if (text.includes("x") || text.includes("*") || text.includes("times"))
+        return a + " multiplied by " + b + " equals " + (a * b) + ".";
+
+      if (text.includes("+") || text.includes("plus"))
+        return a + " plus " + b + " equals " + (a + b) + ".";
+
+      return a + " minus " + b + " equals " + (a - b) + ".";
+    }
+
+    // TIME AND DATE
     if (text.includes("what time") || text === "time")
       return "The current time is " + new Date().toLocaleTimeString();
+
     if (text.includes("what date") || text === "date")
       return "Today is " + new Date().toLocaleDateString();
-    if (text.includes("thank you") || text.includes("thanks"))
-      return "You're welcome!";
-    if (text.includes("goodbye") || text === "bye")
-      return "Goodbye! Have a productive day.";
 
-    return "I don't have an answer for that yet. My knowledge is still developing.";
+    // OTHER RESPONSES
+    if (text.includes("thank you") || text.includes("thanks"))
+      return "You're welcome, Master Sam. Always happy to assist.";
+
+    if (text.includes("goodbye") || text === "bye")
+      return "Goodbye, Master. Keep working toward your goals.";
+
+    return "I'm afraid I don't have that information yet, Master. My knowledge is still developing.";
   }
 
   function addMessage(name, message) {
     if (!chat) return;
+
     const p = document.createElement("p");
     p.textContent = name + ": " + message;
     chat.appendChild(p);
@@ -59,6 +205,7 @@
 
   function kalvinSend() {
     if (!input) return;
+
     const message = input.value.trim();
     if (!message) return;
 
@@ -71,7 +218,8 @@
   }
 
   function kalvinVoice() {
-    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const Recognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
 
     if (!Recognition) {
       if (status) status.textContent = "Voice recognition unavailable.";
@@ -103,12 +251,14 @@
   }
 
   function toggleKalvin() {
-    document.getElementById("kalvin-window")?.classList.toggle("hidden");
+    document.getElementById("kalvin-window")
+      ?.classList.toggle("hidden");
   }
 
   async function openKalvinFloating() {
     if (!window.documentPictureInPicture) {
-      if (status) status.textContent = "Floating window is not supported by this browser.";
+      if (status)
+        status.textContent = "Floating window is not supported.";
       return;
     }
 
@@ -124,6 +274,7 @@
       });
 
       const style = pipWindow.document.createElement("style");
+
       style.textContent = `
         body {
           margin: 0;
@@ -133,18 +284,32 @@
           font-family: Arial, sans-serif;
         }
         #pip-chat { height: 330px; overflow-y: auto; }
-        p { background: #102c40; padding: 9px; border-radius: 8px; overflow-wrap: anywhere; }
+        p {
+          background: #102c40;
+          padding: 9px;
+          border-radius: 8px;
+          overflow-wrap: anywhere;
+        }
         input { width: 55%; padding: 9px; }
-        button { padding: 9px; background: #00bcd4; border: 0; border-radius: 6px; cursor: pointer; }
+        button {
+          padding: 9px;
+          background: #00bcd4;
+          border: 0;
+          border-radius: 6px;
+          cursor: pointer;
+        }
         h3 { color: #00eaff; }
       `;
 
       pipWindow.document.head.appendChild(style);
 
       const panel = pipWindow.document.createElement("div");
+
       panel.innerHTML = `
         <h3>◉ KALVIN AI</h3>
-        <div id="pip-chat"><p>Kalvin: I am now floating!</p></div>
+        <div id="pip-chat">
+          <p>Kalvin: Welcome back, Master Sam!</p>
+        </div>
         <input id="pip-input" placeholder="Ask Kalvin...">
         <button id="pip-send">Send</button>
       `;
@@ -163,12 +328,14 @@
         pipChat.appendChild(user);
 
         const answer = getResponse(message);
+
         const reply = pipWindow.document.createElement("p");
         reply.textContent = "Kalvin: " + answer;
         pipChat.appendChild(reply);
 
         pipInput.value = "";
         pipChat.scrollTop = pipChat.scrollHeight;
+
         speak(answer);
       }
 
@@ -183,9 +350,13 @@
         pipWindow = null;
       });
 
-      if (status) status.textContent = "Kalvin floating window opened!";
+      if (status)
+        status.textContent = "Kalvin floating window opened!";
+
     } catch (error) {
-      if (status) status.textContent = "Could not open floating window.";
+      if (status)
+        status.textContent = "Could not open floating window.";
+
       console.error(error);
     }
   }
@@ -200,37 +371,12 @@
   window.kalvinVoice = kalvinVoice;
   window.toggleKalvin = toggleKalvin;
   window.openKalvinFloating = openKalvinFloating;
-})();
-// KALVIN Floating K Button
-(() => {
-  if (document.getElementById("kalvin-floating-k")) return;
 
-  const button = document.createElement("button");
-  button.id = "kalvin-floating-k";
-  button.textContent = "K";
+  // GREET SAM WHEN THE PAGE OPENS
+  addMessage(
+    "Kalvin",
+    "Welcome back, Master Sam. All systems are operational. How may I assist you?"
+  );
 
-  Object.assign(button.style, {
-    position: "fixed",
-    bottom: "25px",
-    right: "25px",
-    width: "58px",
-    height: "58px",
-    borderRadius: "50%",
-    background: "#07111f",
-    color: "#00eaff",
-    border: "2px solid #00eaff",
-    boxShadow: "0 0 18px #00eaff",
-    fontSize: "26px",
-    fontWeight: "bold",
-    cursor: "pointer",
-    zIndex: "999999"
-  });
-
-  button.onclick = () => {
-    if (typeof window.toggleKalvin === "function") {
-      window.toggleKalvin();
-    }
-  };
-
-  document.body.appendChild(button);
+  speak("Welcome back, Master Sam. All systems are operational.");
 })();
