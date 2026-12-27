@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KALVIN AI - Armored Edition</title>
+<title>KALVIN AI</title>
 
 <style>
 * {
@@ -14,242 +14,106 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: radial-gradient(circle at 50% 20%, #172b43, #050a12 70%);
-  color: #eaf6ff;
+  background:
+    radial-gradient(circle at 50% 20%, #3b1715, #090d16 65%);
+  color: #f4f6ff;
   font-family: Arial, sans-serif;
-}
-
-header {
-  padding: 22px;
-  text-align: center;
-  border-bottom: 1px solid #28435b;
-  background: #08111d;
-}
-
-.logo {
-  font-size: 30px;
-  letter-spacing: 8px;
-  font-weight: bold;
-  color: #62dcff;
-  text-shadow: 0 0 18px #00bfff;
-}
-
-.subtitle {
-  font-size: 11px;
-  letter-spacing: 4px;
-  color: #8ba9bd;
-  margin-top: 8px;
-}
-
-.status {
-  color: #4effae;
-  font-size: 11px;
-  margin-top: 12px;
-}
-
-main {
-  width: min(1050px, 94%);
-  margin: 25px auto;
-  display: grid;
-  grid-template-columns: 1fr 1.3fr;
-  gap: 20px;
-}
-
-.panel {
-  background: linear-gradient(145deg, #142438, #091421);
-  border: 1px solid #284963;
-  border-radius: 18px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   padding: 20px;
-  box-shadow: 0 8px 35px #0008;
 }
 
-.robot-panel {
+.container {
+  width: 100%;
+  max-width: 750px;
+  background: rgba(12, 19, 32, 0.96);
+  border: 1px solid #a77b37;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 0 35px #000, 0 0 20px #a52b20;
+}
+
+.header {
   text-align: center;
-}
-
-.robot-title {
-  color: #7de4ff;
-  letter-spacing: 3px;
-  font-size: 13px;
-}
-
-.robot {
-  width: 210px;
-  height: 275px;
-  margin: 20px auto;
-  position: relative;
-}
-
-.helmet {
-  position: absolute;
-  top: 5px;
-  left: 45px;
-  width: 120px;
-  height: 132px;
-  background: linear-gradient(130deg, #ffe58b, #bd3824 35%, #8d1718 70%, #e7a43c);
-  clip-path: polygon(25% 0,75% 0,100% 30%,90% 83%,50% 100%,10% 83%,0 30%);
-  border: 2px solid #e7c17b;
-  filter: drop-shadow(0 0 12px #e49d40);
-}
-
-.face {
-  position: absolute;
-  top: 30px;
-  left: 15px;
-  width: 90px;
-  height: 75px;
-  background: linear-gradient(145deg,#b9c4ce,#586575);
-  clip-path: polygon(20% 0,80% 0,100% 55%,50% 100%,0 55%);
-}
-
-.eye {
-  position: absolute;
-  top: 29px;
-  width: 30px;
-  height: 7px;
-  background: #5beaff;
-  box-shadow: 0 0 13px #00cfff;
-  transform: skew(-20deg);
-}
-
-.eye.left {
-  left: 12px;
-}
-
-.eye.right {
-  right: 12px;
-}
-
-.mask {
-  position: absolute;
-  top: 51px;
-  left: 31px;
-  width: 28px;
-  height: 20px;
-  background: #263646;
-  clip-path: polygon(0 0,100% 0,50% 100%);
-}
-
-.neck {
-  position: absolute;
-  top: 124px;
-  left: 84px;
-  width: 42px;
-  height: 30px;
-  background: linear-gradient(90deg,#8d2020,#e6ad47,#8d2020);
-}
-
-.body-armor {
-  position: absolute;
-  top: 145px;
-  left: 24px;
-  width: 162px;
-  height: 115px;
-  background: linear-gradient(120deg,#8f1d20,#e5a747 30%,#b52622 60%,#7d1719);
-  clip-path: polygon(20% 0,80% 0,100% 25%,90% 100%,10% 100%,0 25%);
-  filter: drop-shadow(0 0 10px #d58b3e);
+  padding: 28px 15px;
+  background: linear-gradient(135deg, #431510, #111a2b);
+  border-bottom: 2px solid #b78a42;
 }
 
 .reactor {
-  position: absolute;
-  top: 177px;
-  left: 88px;
-  width: 35px;
-  height: 35px;
-  border: 5px solid #c4eaff;
+  width: 75px;
+  height: 75px;
+  margin: auto;
+  border: 5px solid #b58b43;
   border-radius: 50%;
-  background: #00aaff;
-  box-shadow: 0 0 10px #00cfff, 0 0 28px #00aaff;
-  animation: pulse 2s infinite alternate;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 18px #29cfff;
+  color: #39dfff;
+  font-size: 30px;
+  font-weight: bold;
+  text-shadow: 0 0 12px #39dfff;
 }
 
-@keyframes pulse {
-  from { box-shadow: 0 0 8px #00cfff; }
-  to { box-shadow: 0 0 30px #00cfff, 0 0 50px #007bff; }
+.header h1 {
+  letter-spacing: 7px;
+  margin: 15px 0 5px;
+  color: #e6bb70;
 }
 
-.robot-caption {
-  color: #9bb7ca;
+.header p {
+  color: #a8bacb;
+  font-size: 13px;
+}
+
+.status {
+  color: #53f5b2;
   font-size: 12px;
-  letter-spacing: 2px;
-}
-
-.specs {
-  text-align: left;
-  margin-top: 25px;
-  padding: 13px;
-  background: #091725;
-  border-radius: 10px;
-  font-size: 12px;
-  line-height: 2;
-  color: #a8c9db;
-}
-
-.specs span {
-  color: #54e9ff;
-}
-
-.chat-title {
-  font-size: 16px;
   letter-spacing: 3px;
-  color: #65ddff;
-  margin-bottom: 15px;
 }
 
-#chat {
-  height: 390px;
+.chat {
+  height: 350px;
   overflow-y: auto;
-  padding: 12px;
-  background: #07111c;
-  border: 1px solid #243e54;
-  border-radius: 12px;
+  padding: 20px;
+  background: #080f1b;
 }
 
-.message {
+.chat div {
   padding: 12px;
   margin-bottom: 12px;
   border-radius: 10px;
-  font-size: 14px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-
-.bot {
-  background: #122c41;
-  border-left: 3px solid #42d9ff;
-}
-
-.user {
-  background: #29374b;
-  border-right: 3px solid #d6a64b;
-  text-align: right;
+  background: #142238;
+  border-left: 3px solid #35cfff;
+  line-height: 1.5;
 }
 
 .controls {
   display: flex;
   gap: 8px;
-  margin-top: 12px;
+  padding: 15px;
+  background: #101a2b;
 }
 
 input {
   flex: 1;
   min-width: 0;
-  padding: 13px;
-  border: 1px solid #365d79;
-  border-radius: 8px;
-  outline: none;
-  background: #07111c;
+  padding: 14px;
+  border-radius: 9px;
+  border: 1px solid #52647b;
+  background: #07111f;
   color: white;
+  outline: none;
 }
 
 button {
-  padding: 12px 15px;
-  background: linear-gradient(135deg,#45dfff,#1889bc);
-  color: #03101a;
-  font-weight: bold;
   border: none;
-  border-radius: 8px;
+  border-radius: 9px;
+  padding: 12px 15px;
+  background: linear-gradient(135deg, #a72c20, #d29b48);
+  color: white;
+  font-weight: bold;
   cursor: pointer;
 }
 
@@ -257,42 +121,21 @@ button:hover {
   filter: brightness(1.2);
 }
 
-.voice {
-  width: 100%;
-  margin-top: 10px;
-  background: linear-gradient(135deg,#9e2528,#e4a64b);
-  color: white;
-}
-
-.quick {
-  display: flex;
-  gap: 7px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-}
-
-.quick button {
-  flex: 1;
-  font-size: 11px;
-  background: #19364e;
-  color: #8eeaff;
-  border: 1px solid #315a74;
-}
-
-footer {
+.footer {
   text-align: center;
-  padding: 20px;
-  font-size: 10px;
-  color: #68879b;
+  padding: 12px;
+  font-size: 11px;
+  color: #8295a9;
   letter-spacing: 2px;
 }
 
-@media(max-width:700px) {
-  main {
-    grid-template-columns: 1fr;
+@media(max-width: 480px) {
+  .controls {
+    flex-wrap: wrap;
   }
-  #chat {
-    height: 330px;
+
+  input {
+    flex-basis: 100%;
   }
 }
 </style>
@@ -300,382 +143,42 @@ footer {
 
 <body>
 
-<header>
-  <div class="logo">KALVIN AI</div>
-  <div class="subtitle">ADVANCED PERSONAL ASSISTANT</div>
-  <div class="status" id="status">● SYSTEM ONLINE</div>
-</header>
+<div class="container">
 
-<main>
+  <header class="header">
+    <div class="reactor">K</div>
+    <h1>KALVIN</h1>
+    <p>PERSONAL ARTIFICIAL INTELLIGENCE</p>
+    <div class="status" id="kalvin-status">INITIALIZING...</div>
+  </header>
 
-<section class="panel robot-panel">
-  <div class="robot-title">ARMORED AI UNIT</div>
-
-  <div class="robot">
-    <div class="helmet">
-      <div class="face">
-        <div class="eye left"></div>
-        <div class="eye right"></div>
-        <div class="mask"></div>
-      </div>
-    </div>
-
-    <div class="neck"></div>
-    <div class="body-armor"></div>
-    <div class="reactor"></div>
-  </div>
-
-  <div class="robot-caption">KALVIN • MARK I</div>
-
-  <div class="specs">
-    SYSTEM: <span>OPERATIONAL</span><br>
-    VOICE: <span>ACTIVE</span><br>
-    REACTOR: <span>ONLINE</span><br>
-    AI CORE: <span>RUNNING</span><br>
-    ASSISTANT: <span>READY, MASTER</span>
-  </div>
-</section>
-
-<section class="panel">
-
-  <div class="chat-title">COMMAND CENTER</div>
-
-  <div id="chat"></div>
+  <main class="chat" id="kalvin-chat">
+  </main>
 
   <div class="controls">
-    <input id="kalvin-input"
+    <input
+      id="kalvin-input"
       type="text"
-      placeholder="Give KALVIN a command..."
-      autocomplete="off">
-    <button id="send">SEND</button>
+      placeholder="Talk to KALVIN..."
+      autocomplete="off"
+    >
+
+    <button onclick="sendKalvinMessage()">
+      SEND
+    </button>
+
+    <button onclick="startKalvinListening()">
+      🎙
+    </button>
   </div>
 
-  <button class="voice" id="voice">
-    🎙 TALK TO KALVIN
-  </button>
+  <footer class="footer">
+    KALVIN AI SYSTEMS • ONLINE
+  </footer>
 
-  <div class="quick">
-    <button id="math">MATH</button>
-    <button id="help">HELP</button>
-    <button id="greet">GREETING</button>
-  </div>
+</div>
 
-</section>
-</main>
-
-<footer>
-KALVIN AI • ARMORED INTELLIGENCE SYSTEM
-</footer>
-
-<script>
-(() => {
-"use strict";
-
-const chat = document.getElementById("chat");
-const input = document.getElementById("kalvin-input");
-const status = document.getElementById("status");
-
-let voices = [];
-let recognition = null;
-let greeted = false;
-
-function loadVoices() {
-  voices = window.speechSynthesis
-    ? speechSynthesis.getVoices() : [];
-}
-
-if ("speechSynthesis" in window) {
-  loadVoices();
-  speechSynthesis.onvoiceschanged = loadVoices;
-}
-
-function addMessage(sender, message) {
-  const div = document.createElement("div");
-  div.className = "message " +
-    (sender === "KALVIN" ? "bot" : "user");
-
-  const strong = document.createElement("strong");
-  strong.textContent = sender + ": ";
-
-  const span = document.createElement("span");
-  span.textContent = message;
-
-  div.append(strong, span);
-  chat.appendChild(div);
-  chat.scrollTop = chat.scrollHeight;
-}
-
-function speak(message) {
-  if (!("speechSynthesis" in window)) return;
-
-  speechSynthesis.cancel();
-
-  const utterance = new SpeechSynthesisUtterance(message);
-
-  const preferred = voices.find(v =>
-    /en-US/i.test(v.lang) &&
-    /david|mark|guy|daniel|alex|christopher/i.test(v.name)
-  );
-
-  const fallback = voices.find(v =>
-    /en-US/i.test(v.lang)
-  );
-
-  utterance.voice = preferred || fallback || null;
-  utterance.rate = 0.88;
-  utterance.pitch = 0.72;
-  utterance.volume = 1;
-
-  speechSynthesis.speak(utterance);
-}
-
-function reply(message) {
-  addMessage("KALVIN", message);
-  speak(message);
-}
-
-function normalize(text) {
-  return text.toLowerCase()
-    .replace(/[.,!?]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function getResponse(message) {
-  const text = normalize(message);
-
-  // IDENTITY
-  if (/^(who are you|what are you|what is your name|whats your name)$/.test(text)) {
-    return "I am KALVIN, your advanced personal AI assistant, Master. My systems are online and ready.";
-  }
-
-  // GREETINGS
-  if (/^(hi|hello|hey|yo|wassup|sup|what s up|good morning|good afternoon|good evening|good day)$/.test(text)) {
-    if (text === "good morning")
-      return "Good morning, Master. All systems are operational. How may I assist you?";
-
-    if (text === "good afternoon")
-      return "Good afternoon, Master. KALVIN is online and ready.";
-
-    if (text === "good evening")
-      return "Good evening, Master. I am ready for your commands.";
-
-    return "Hello, Master. KALVIN is online. What can I do for you today?";
-  }
-
-  // MULTIPLICATION TABLE
-  const table = text.match(
-    /^(?:multiplication table|times table|table of|recite table|recite multiplication table)\s*(\d{1,2})$/
-  );
-
-  if (table) {
-    const n = Number(table[1]);
-
-    if (n < 1 || n > 12)
-      return "Master, I can recite multiplication tables from 1 to 12.";
-
-    let answer = "Certainly, Master. Here is the multiplication table of " + n + ".\n";
-
-    for (let i = 1; i <= 12; i++) {
-      answer += n + " times " + i + " equals " + (n * i) + ".\n";
-    }
-
-    return answer;
-  }
-
-  if (
-    text.includes("multiplication table") ||
-    text.includes("times table") ||
-    text === "recite multiplication"
-  ) {
-    return "Certainly, Master. Which multiplication table would you like me to recite? You can choose any number from 1 to 12.";
-  }
-
-  // MULTIPLICATION
-  const multiply = text.match(
-    /^(\d+)\s*(?:x|×|\*|times|multiplied by)\s*(\d+)$/
-  );
-
-  if (multiply) {
-    const a = Number(multiply[1]);
-    const b = Number(multiply[2]);
-
-    if (a > 1000000 || b > 1000000)
-      return "Those numbers exceed my current calculator limit, Master.";
-
-    return a + " times " + b + " equals " + (a * b) + ", Master.";
-  }
-
-  // ADDITION
-  const plus = text.match(/^(\d+)\s*(?:\+|plus)\s*(\d+)$/);
-  if (plus) {
-    return Number(plus[1]) + Number(plus[2]) + ", Master.";
-  }
-
-  // SUBTRACTION
-  const minus = text.match(/^(\d+)\s*(?:-|minus)\s*(\d+)$/);
-  if (minus) {
-    return Number(minus[1]) - Number(minus[2]) + ", Master.";
-  }
-
-  // DIVISION
-  const divide = text.match(
-    /^(\d+)\s*(?:\/|divided by)\s*(\d+)$/
-  );
-
-  if (divide) {
-    const a = Number(divide[1]);
-    const b = Number(divide[2]);
-
-    if (b === 0)
-      return "Division by zero is undefined, Master.";
-
-    return a / b + ", Master.";
-  }
-
-  // THANK YOU
-  if (text.includes("thank you") || text === "thanks" || text === "thank u") {
-    return "You're welcome, Master. Always ready to assist.";
-  }
-
-  // HOW ARE YOU
-  if (text.includes("how are you")) {
-    return "All systems are functioning normally, Master. Thank you for asking.";
-  }
-
-  // NAME
-  if (text.includes("what is your name")) {
-    return "My name is KALVIN, Master.";
-  }
-
-  // TIME
-  if (text.includes("what time")) {
-    return "The current time is " +
-      new Date().toLocaleTimeString([], {
-        hour: "numeric",
-        minute: "2-digit"
-      }) + ", Master.";
-  }
-
-  // DATE
-  if (text.includes("what date") || text.includes("today's date")) {
-    return "Today is " +
-      new Date().toLocaleDateString("en-US", {
-        weekday: "long",
-        month: "long",
-        day: "numeric",
-        year: "numeric"
-      }) + ", Master.";
-  }
-
-  // HELP
-  if (text === "help" || text.includes("what can you do")) {
-    return "I can respond to greetings, calculate mathematical problems, recite multiplication tables, tell you the time and date, and communicate through voice, Master.";
-  }
-
-  // GOODBYE
-  if (text === "bye" || text.includes("goodbye") || text.includes("see you")) {
-    return "Until next time, Master. KALVIN will be ready when you return.";
-  }
-
-  return "I'm afraid I don't have a reliable answer to that yet, Master. My current system can assist with greetings, mathematics, and basic commands.";
-}
-
-function sendMessage() {
-  const message = input.value.trim();
-  if (!message) return;
-
-  addMessage("MASTER", message);
-  input.value = "";
-
-  const answer = getResponse(message);
-
-  setTimeout(() => reply(answer), 250);
-}
-
-document.getElementById("send")
-  .addEventListener("click", sendMessage);
-
-input.addEventListener("keydown", event => {
-  if (event.key === "Enter") sendMessage();
-});
-
-// QUICK BUTTONS
-document.getElementById("math").onclick = () => {
-  input.value = "8x8";
-  sendMessage();
-};
-
-document.getElementById("help").onclick = () => {
-  input.value = "help";
-  sendMessage();
-};
-
-document.getElementById("greet").onclick = () => {
-  input.value = "hello";
-  sendMessage();
-};
-
-// VOICE INPUT
-const SpeechRecognition =
-  window.SpeechRecognition ||
-  window.webkitSpeechRecognition;
-
-if (SpeechRecognition) {
-  recognition = new SpeechRecognition();
-  recognition.lang = "en-US";
-  recognition.continuous = false;
-  recognition.interimResults = false;
-
-  recognition.onstart = () => {
-    status.textContent = "● LISTENING...";
-  };
-
-  recognition.onresult = event => {
-    input.value = event.results[0][0].transcript;
-    sendMessage();
-  };
-
-  recognition.onerror = () => {
-    status.textContent = "● SYSTEM ONLINE";
-  };
-
-  recognition.onend = () => {
-    status.textContent = "● SYSTEM ONLINE";
-  };
-
-  document.getElementById("voice").onclick = () => {
-    try {
-      recognition.start();
-    } catch (error) {
-      status.textContent = "● PLEASE WAIT...";
-    }
-  };
-} else {
-  document.getElementById("voice").disabled = true;
-  document.getElementById("voice").textContent =
-    "VOICE INPUT NOT SUPPORTED";
-}
-
-// FIRST GREETING
-function welcome() {
-  if (greeted) return;
-  greeted = true;
-
-  const greeting =
-    "Good day, Master. KALVIN is online. All systems are operational. How may I assist you today?";
-
-  addMessage("KALVIN", greeting);
-
-  setTimeout(() => speak(greeting), 1000);
-}
-
-window.addEventListener("load", () => {
-  setTimeout(welcome, 700);
-});
-
-})();
-</script>
+<script src="script.js" defer></script>
 
 </body>
 </html>
