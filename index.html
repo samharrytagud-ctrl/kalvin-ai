@@ -4,182 +4,363 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>KALVIN AI</title>
-
-<!-- PWA SETTINGS -->
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#07111f">
-<meta name="description" content="KALVIN AI - Your personal assistant">
 
 <style>
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: #07111f;
-  color: white;
-  font-family: Arial, sans-serif;
   min-height: 100vh;
+  background: #07111f;
+  color: #eafaff;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 15px;
 }
 
-#kalvin-widget {
-  position: fixed;
-  bottom: 22px;
-  left: 22px;
-  z-index: 99999;
-}
-
-#kalvin-toggle {
-  width: 65px;
-  height: 65px;
-  border-radius: 50%;
-  border: 2px solid #00eaff;
-  background: #071525;
-  color: #00eaff;
-  font-size: 28px;
-  font-weight: bold;
-  cursor: pointer;
-  box-shadow: 0 0 22px #00eaff88;
-}
-
-#kalvin-window {
-  width: 340px;
-  height: 460px;
-  background: #081827;
-  border: 1px solid #00eaff;
-  border-radius: 15px;
-  margin-bottom: 12px;
-  overflow: hidden;
-  box-shadow: 0 0 25px #00eaff55;
+.app {
+  width: 100%;
+  max-width: 650px;
+  height: 85vh;
+  min-height: 450px;
+  background: #122238;
+  border: 1px solid #21445b;
+  border-radius: 18px;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 0 25px #00cfff18;
 }
 
-.hidden { display: none !important; }
-
-#kalvin-header {
-  padding: 16px;
-  background: #0d2940;
-  color: #00eaff;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-weight: bold;
+header {
+  padding: 20px;
+  text-align: center;
+  border-bottom: 1px solid #29465d;
 }
 
-#kalvin-header button {
-  color: white;
-  background: transparent;
-  border: none;
-  font-size: 22px;
-  cursor: pointer;
+header h1 {
+  color: #36d9ff;
+  margin: 0;
+  letter-spacing: 5px;
 }
 
-#kalvin-chat {
+#status {
+  color: #91b9ca;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+#chat {
   flex: 1;
   overflow-y: auto;
-  padding: 12px;
-  font-size: 14px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-#kalvin-chat p {
-  background: #102c40;
-  padding: 10px;
-  border-radius: 8px;
+.message {
+  max-width: 85%;
+  padding: 12px 15px;
+  border-radius: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-#kalvin-status {
-  padding: 8px 12px;
-  color: #00eaff;
-  font-size: 12px;
+.bot {
+  background: #1b3852;
+  align-self: flex-start;
 }
 
-#kalvin-controls {
+.user {
+  background: #075b78;
+  align-self: flex-end;
+}
+
+.controls {
   display: flex;
-  gap: 6px;
-  padding: 10px;
+  gap: 8px;
+  padding: 13px;
+  border-top: 1px solid #29465d;
 }
 
-#kalvin-input {
+input {
   flex: 1;
   min-width: 0;
-  background: #10263a;
-  border: 1px solid #00eaff;
+  background: #07111f;
   color: white;
-  padding: 10px;
-  border-radius: 7px;
+  border: 1px solid #36d9ff66;
+  border-radius: 10px;
+  padding: 13px;
+  outline: none;
+  font-size: 15px;
 }
 
-#kalvin-controls button {
-  background: #00bcd4;
-  color: #00121c;
+button {
+  background: #36d9ff;
+  color: #07111f;
   border: none;
-  padding: 9px;
-  border-radius: 7px;
+  border-radius: 10px;
+  padding: 12px 15px;
+  font-weight: bold;
   cursor: pointer;
 }
 
-#kalvin-welcome {
-  text-align: center;
-  padding-top: 20px;
-  color: #00eaff;
+button:hover {
+  background: #8ceaff;
 }
 
-@media (max-width: 400px) {
-  #kalvin-window {
-    width: calc(100vw - 44px);
-  }
+#voiceBtn {
+  background: #1b3852;
+  color: #36d9ff;
+  border: 1px solid #36d9ff66;
 }
 </style>
 </head>
 
 <body>
+<div class="app">
+  <header>
+    <h1>KALVIN</h1>
+    <div id="status">INITIALIZING SYSTEM...</div>
+  </header>
 
-<div id="kalvin-widget">
+  <main id="chat"></main>
 
-  <div id="kalvin-window" class="hidden">
-
-    <div id="kalvin-header">
-      <span>◉ KALVIN AI</span>
-      <button onclick="toggleKalvin()">−</button>
-    </div>
-
-    <div id="kalvin-welcome">
-      SYSTEM ONLINE
-    </div>
-
-    <div id="kalvin-chat">
-      <p>Kalvin: Hello. How may I assist you?</p>
-    </div>
-
-    <div id="kalvin-status">System Ready</div>
-
-    <div id="kalvin-controls">
-      <input id="kalvin-input" placeholder="Ask Kalvin...">
-      <button onclick="kalvinSend()">➤</button>
-      <button onclick="kalvinVoice()">🎤</button>
-      <button onclick="openKalvinFloating()" title="Open floating Kalvin">↗</button>
-    </div>
-
+  <div class="controls">
+    <input id="userInput" type="text"
+      placeholder="Talk to Kalvin..."
+      autocomplete="off">
+    <button id="sendBtn">SEND</button>
+    <button id="voiceBtn">🎙</button>
   </div>
-
-  <button id="kalvin-toggle" onclick="toggleKalvin()">K</button>
-
 </div>
 
-<script src="script.js"></script>
-
-<!-- REGISTER SERVICE WORKER -->
 <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .catch(error => console.error("Service Worker:", error));
-  });
-}
-</script>
+(() => {
+  "use strict";
 
+  const chat = document.getElementById("chat");
+  const input = document.getElementById("userInput");
+  const status = document.getElementById("status");
+  const sendBtn = document.getElementById("sendBtn");
+  const voiceBtn = document.getElementById("voiceBtn");
+
+  let selectedVoice = null;
+
+  function chooseVoice() {
+    if (!("speechSynthesis" in window)) return;
+
+    const voices = window.speechSynthesis.getVoices();
+    if (!voices.length) return;
+
+    const english = voices.filter(v =>
+      v.lang && v.lang.toLowerCase().startsWith("en")
+    );
+
+    selectedVoice =
+      english.find(v => /david|daniel|mark|james/i.test(v.name)) ||
+      english.find(v => /male/i.test(v.name)) ||
+      english.find(v => v.lang.toLowerCase() === "en-gb") ||
+      english.find(v => v.lang.toLowerCase() === "en-us") ||
+      english[0] ||
+      voices[0];
+  }
+
+  if ("speechSynthesis" in window) {
+    chooseVoice();
+    window.speechSynthesis.onvoiceschanged = chooseVoice;
+  }
+
+  function speak(message) {
+    if (!("speechSynthesis" in window)) return;
+
+    // Pronounce the assistant's name as one word.
+    const spokenMessage = message.replace(
+      /\bK\s*[-.]?\s*A\s*[-.]?\s*L\s*[-.]?\s*V\s*[-.]?\s*I\s*[-.]?\s*N\b/gi,
+      "Kalvin"
+    );
+
+    window.speechSynthesis.cancel();
+
+    const speech = new SpeechSynthesisUtterance(spokenMessage);
+    chooseVoice();
+
+    if (selectedVoice) speech.voice = selectedVoice;
+
+    speech.lang = selectedVoice ? selectedVoice.lang : "en-US";
+    speech.rate = 0.88;
+    speech.pitch = 0.65;
+    speech.volume = 1;
+
+    window.speechSynthesis.speak(speech);
+  }
+
+  function addMessage(message, sender) {
+    const bubble = document.createElement("div");
+    bubble.className = "message " + sender;
+    bubble.textContent = message;
+    chat.appendChild(bubble);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function getResponse(message) {
+    const t = message.toLowerCase().trim();
+
+    if (!t) return "Please tell me what you need, Master.";
+
+    // Multiplication calculations
+    const math = t.match(
+      /(-?\d+(?:\.\d+)?)\s*(?:x|×|\*|times|multiplied by)\s*(-?\d+(?:\.\d+)?)/
+    );
+
+    if (math) {
+      const answer = Number(math[1]) * Number(math[2]);
+      return `${math[1]} multiplied by ${math[2]} equals ${answer}, Master.`;
+    }
+
+    // Multiplication table requests
+    if (
+      t.includes("multiplication table") ||
+      t.includes("times table") ||
+      t.includes("recite table") ||
+      t.includes("recite multiplication")
+    ) {
+      const match =
+        t.match(/(\d{1,2})\s*(?:times|multiplication)\s*table/) ||
+        t.match(/(?:table|of|by)\s*(\d{1,2})/);
+
+      const number = match ? Number(match[1]) : 2;
+
+      if (number < 0 || number > 100) {
+        return "Please choose a multiplication table from 1 to 100, Master.";
+      }
+
+      let result = `Certainly, Master. Here is the ${number} times table.\n\n`;
+
+      for (let i = 1; i <= 12; i++) {
+        result += `${number} times ${i} equals ${number * i}.\n`;
+      }
+
+      return result;
+    }
+
+    // Greetings
+    if (
+      /^(hi|hello|hey|yo|sup|wassup|what'?s up|whats up|good morning|good afternoon|good evening|greetings)[!. ]*$/.test(t)
+    ) {
+      return "Good day, Master. How may I assist you today?";
+    }
+
+    if (t.includes("your name") || t.includes("who are you")) {
+      return "I am Kalvin, your personal AI assistant. I am ready to assist you, Master.";
+    }
+
+    if (
+      t.includes("how are you") ||
+      t.includes("how are things")
+    ) {
+      return "All systems are operational, Master. Thank you for asking.";
+    }
+
+    if (t.includes("thank")) {
+      return "You're welcome, Master. Always ready to assist.";
+    }
+
+    if (
+      t.includes("goodbye") ||
+      t === "bye" ||
+      t === "see you"
+    ) {
+      return "Until next time, Master. Kalvin signing off.";
+    }
+
+    if (t.includes("what time") || t === "time") {
+      return "The current time is " +
+        new Date().toLocaleTimeString() + ", Master.";
+    }
+
+    if (t.includes("what date") || t.includes("today's date")) {
+      return "Today is " +
+        new Date().toLocaleDateString() + ", Master.";
+    }
+
+    return "I'm afraid I don't have that information in my current system, Master. My programmed knowledge is limited.";
+  }
+
+  function sendMessage() {
+    const message = input.value.trim();
+    if (!message) return;
+
+    addMessage(message, "user");
+    input.value = "";
+
+    const response = getResponse(message);
+
+    setTimeout(() => {
+      addMessage(response, "bot");
+      speak(response);
+    }, 300);
+  }
+
+  sendBtn.addEventListener("click", sendMessage);
+
+  input.addEventListener("keydown", event => {
+    if (event.key === "Enter") sendMessage();
+  });
+
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (SpeechRecognition) {
+    const recognition = new SpeechRecognition();
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+
+    voiceBtn.addEventListener("click", () => {
+      try {
+        recognition.start();
+        status.textContent = "LISTENING...";
+      } catch (error) {
+        status.textContent = "VOICE INPUT BUSY";
+      }
+    });
+
+    recognition.onresult = event => {
+      input.value = event.results[0][0].transcript;
+      status.textContent = "SYSTEM ONLINE";
+      sendMessage();
+    };
+
+    recognition.onerror = () => {
+      status.textContent = "VOICE INPUT UNAVAILABLE";
+    };
+
+    recognition.onend = () => {
+      status.textContent = "SYSTEM ONLINE";
+    };
+  } else {
+    voiceBtn.disabled = true;
+    voiceBtn.title = "Voice recognition is not supported in this browser.";
+  }
+
+  status.textContent = "SYSTEM ONLINE";
+
+  addMessage(
+    "Good day, Master. Kalvin is online. How may I assist you?",
+    "bot"
+  );
+
+  // Browser autoplay rules may require a click before speech is allowed.
+  setTimeout(() => {
+    speak("Good day, Master. Kalvin is online. How may I assist you?");
+  }, 1000);
+
+})();
+</script>
 </body>
 </html>
