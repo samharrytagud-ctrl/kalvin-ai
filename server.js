@@ -11,11 +11,55 @@ app.use(cors({
 
 app.use(express.json({ limit: "1mb" }));
 
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY
+app.get("/", (req, res) => {
+  res.send("KALVIN AI Backend is running!");
 });
 
-const SYSTEM_PROMPT = `
+app.post("/api/chat", async (req, res) => {
+  try {
+    const apiKey = process.env.GEMINI_API_KEY;
+
+    if (!apiKey) {
+      return res.status(500).json({
+        error: "Gemini API key is missing on the server."
+      });
+    }
+
+    const { messages = [], memory = "" } = req.body;
+
+    if (!Array.isArray(messages) || messages.length === 0) {
+      return res.status(400).json({
+        error: "Please send a message."
+      });
+    }
+
+    const conversation = messages
+      .slice(-12)
+      .map(message => ({
+        role: message.role === "assistant" ? "model" : "user",
+        parts: [{
+          text: String(message.content || message.text || "")
+        }]
+      }))
+      .filter(message => message.parts[0].text.trim());
+
+    while (conversation.length && conversation[0].role === "model") {
+      conversation.shift();
+    }
+
+    if (!conversation.length) {
+      return res.status(400).json({
+        error: "No valid user message found."
+      });
+    }
+
+    const ai = new GoogleGenAI({ apiKey });
+
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: conversation,
+      config: {
+        systemInstruction: `
 You are KALVIN, a highly intelligent personal AI assistant.
 
 Personality:
@@ -25,39 +69,12 @@ Personality:
 - Understand context and follow conversations.
 - Give accurate answers.
 - Explain difficult topics simply.
-- Remember information provided in the conversation.
+- Use provided conversation history and memory.
 - Never pretend to know something you don't.
-`;
 
-app.get("/", (req, res) => {
-  res.send("KALVIN AI Backend is running!");
-});
-
-app.post("/api/chat", async (req, res) => {
-  try {
-    const { messages = [], memory = "" } = req.body;
-
-    if (!Array.isArray(messages)) {
-      return res.status(400).json({
-        error: "Invalid messages"
-      });
-    }
-
-    const conversation = messages
-      .slice(-12)
-      .map(message => ({
-        role: message.role === "assistant" ? "model" : "user",
-        parts: [{ text: String(message.content || message.text || "") }]
-      }));
-
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: conversation,
-      config: {
-        systemInstruction:
-          SYSTEM_PROMPT +
-          "\n\nSaved user memory:\n" +
-          String(memory).slice(0, 5000)
+Saved user memory:
+${String(memory).slice(0, 5000)}
+`
       }
     });
 
@@ -69,7 +86,7 @@ app.post("/api/chat", async (req, res) => {
     console.error("KALVIN ERROR:", error);
 
     res.status(500).json({
-      error: "KALVIN encountered an error."
+      error: "KALVIN encountered an error. Check the server logs."
     });
   }
 });
@@ -79,4 +96,3 @@ const PORT = process.env.PORT || 10000;
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`KALVIN running on port ${PORT}`);
 });
-
