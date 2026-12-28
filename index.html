@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KALVIN AI 2.4</title>
+<title>KALVIN AI 2.5</title>
 
 <style>
 *{box-sizing:border-box}
@@ -28,13 +28,7 @@ body{
  padding:20px;
  box-shadow:0 0 28px #00bfff55;
 }
-header{
- display:flex;
- align-items:center;
- gap:12px;
- border-bottom:1px solid #24516a;
- padding-bottom:14px;
-}
+header{display:flex;align-items:center;gap:12px;border-bottom:1px solid #24516a;padding-bottom:14px}
 .logo{
  width:45px;height:45px;border-radius:50%;
  display:grid;place-items:center;
@@ -44,8 +38,7 @@ header{
 h1{margin:0;color:#36d9ff;letter-spacing:3px}
 .small{color:#9bb8ca;font-size:12px;margin-top:5px}
 .robot{
- margin:22px auto;
- width:150px;height:120px;
+ margin:22px auto;width:150px;height:120px;
  border:3px solid #36d9ff;border-radius:28px;
  background:linear-gradient(145deg,#172c42,#050b16);
  display:flex;flex-direction:column;
@@ -53,26 +46,13 @@ h1{margin:0;color:#36d9ff;letter-spacing:3px}
  box-shadow:0 0 22px #36d9ff55;
 }
 .eyes{display:flex;gap:35px}
-.eye{
- width:17px;height:17px;border-radius:50%;
- background:#36d9ff;box-shadow:0 0 15px #36d9ff;
-}
-.mouth{
- width:45px;height:7px;border-radius:10px;
- background:#36d9ff;transition:.12s;
-}
-.robot.speaking .mouth{
- height:25px;border-radius:8px;
- animation:talk .22s infinite alternate;
-}
+.eye{width:17px;height:17px;border-radius:50%;background:#36d9ff;box-shadow:0 0 15px #36d9ff}
+.mouth{width:45px;height:7px;border-radius:10px;background:#36d9ff;transition:.12s}
+.robot.speaking .mouth{height:25px;border-radius:8px;animation:talk .22s infinite alternate}
 @keyframes talk{from{height:5px}to{height:27px}}
 .status{text-align:center;color:#36d9ff;font-size:13px}
-.chat{
- height:260px;overflow-y:auto;
- background:#081522;border:1px solid #24516a;
- border-radius:12px;padding:12px;margin:15px 0;
-}
-.msg{padding:10px 12px;border-radius:10px;margin:8px 0;line-height:1.45}
+.chat{height:260px;overflow-y:auto;background:#081522;border:1px solid #24516a;border-radius:12px;padding:12px;margin:15px 0}
+.msg{padding:10px 12px;border-radius:10px;margin:8px 0;line-height:1.45;white-space:pre-wrap}
 .bot{background:#102b40;color:#eaf7ff}
 .user{background:#16465a;text-align:right}
 input{
@@ -98,7 +78,7 @@ footer{text-align:center;color:#7895a8;font-size:11px;margin-top:15px}
   <div class="logo">K</div>
   <div>
    <h1>KALVIN</h1>
-   <div class="small">ARTIFICIAL INTELLIGENCE • VERSION 2.4</div>
+   <div class="small">ARTIFICIAL INTELLIGENCE • VERSION 2.5</div>
   </div>
  </header>
 
@@ -107,9 +87,7 @@ footer{text-align:center;color:#7895a8;font-size:11px;margin-top:15px}
   <div class="mouth"></div>
  </div>
  <div class="status" id="status">SYSTEM ONLINE</div>
-
  <div class="chat" id="chat"></div>
-
  <input id="userInput" placeholder="Talk to KALVIN..." autocomplete="off">
 
  <div class="buttons">
@@ -119,8 +97,7 @@ footer{text-align:center;color:#7895a8;font-size:11px;margin-top:15px}
   <button onclick="stopSpeaking()">STOP</button>
   <button onclick="clearChat()">CLEAR CHAT</button>
  </div>
-
- <footer>KALVIN AI 2.4 • Personal assistant</footer>
+ <footer>KALVIN AI 2.5 • Personal assistant</footer>
 </div>
 
 <script>
@@ -131,9 +108,61 @@ const statusText = document.getElementById("status");
 const robot = document.getElementById("robot");
 
 let lastReply = "";
-let memories = JSON.parse(localStorage.getItem("kalvinMemories") || "[]");
 
-function addMessage(text, who){
+let memories = [];
+try{
+ const saved = JSON.parse(localStorage.getItem("kalvinMemories") || "[]");
+ memories = Array.isArray(saved) ? saved : [];
+}catch(error){
+ memories = [];
+}
+
+// ===== BUILT-IN PERSONAL PROFILES =====
+
+const samProfile = {
+ name:"Sam",
+ preferredName:"Master Sam",
+ role:"KALVIN's creator",
+ interests:[
+  "running","track and field","content creation",
+  "video editing","technology","building AI assistants",
+  "self-improvement"
+ ],
+ device:"Chromebook"
+};
+
+const gwenProfile = {
+ name:"Gwen",
+ knownSince:"Grade 3",
+ traits:["kind","smart","soft-hearted","funny"],
+ interests:["doom-scrolling"],
+ strengths:["academics"],
+ connection:"Someone Sam likes"
+};
+
+// ===== BIBLE VERSE LIBRARY =====
+
+const kalvinBibleVerses = [
+ {reference:"Philippians 4:13",meaning:"God gives strength to face difficulties and challenges."},
+ {reference:"Psalm 23:1",meaning:"God is described as a shepherd who cares for His people."},
+ {reference:"Proverbs 3:5-6",meaning:"Trust God and seek His guidance in your decisions."},
+ {reference:"Joshua 1:9",meaning:"Be courageous because God promises to be with His people."},
+ {reference:"Matthew 11:28",meaning:"Jesus invites those who are tired and burdened to come to Him for rest."},
+ {reference:"1 Corinthians 16:14",meaning:"Let everything you do be done with love."},
+ {reference:"Psalm 46:1",meaning:"God is a refuge and a source of strength during difficult times."},
+ {reference:"Romans 8:28",meaning:"God can work through life's circumstances for good."},
+ {reference:"Matthew 6:33",meaning:"Put God's kingdom and righteousness first."},
+ {reference:"Isaiah 41:10",meaning:"Do not be afraid; God promises strength and help."},
+ {reference:"Psalm 119:105",meaning:"God's word is described as a lamp that guides our path."},
+ {reference:"John 14:6",meaning:"Jesus teaches that He is the way, the truth, and the life."},
+ {reference:"1 Corinthians 13:4-7",meaning:"Love is patient and kind and does not give up easily."},
+ {reference:"Ephesians 6:10",meaning:"Be strong in the Lord and in His mighty power."},
+ {reference:"Psalm 37:4",meaning:"Delight in the Lord and trust Him with your heart's desires."}
+];
+
+// ===== CHAT FUNCTIONS =====
+
+function addMessage(text,who){
  const div = document.createElement("div");
  div.className = "msg " + who;
  div.textContent = text;
@@ -150,20 +179,21 @@ function reply(text){
 function speak(text){
  if(!("speechSynthesis" in window)) return;
  speechSynthesis.cancel();
+
  const speech = new SpeechSynthesisUtterance(text);
  speech.lang = "en-US";
  speech.rate = 0.95;
  speech.pitch = 0.85;
 
- speech.onstart = () => {
+ speech.onstart = ()=>{
   robot.classList.add("speaking");
   statusText.textContent = "KALVIN IS SPEAKING...";
  };
- speech.onend = () => {
+ speech.onend = ()=>{
   robot.classList.remove("speaking");
   statusText.textContent = "SYSTEM ONLINE";
  };
- speech.onerror = () => {
+ speech.onerror = ()=>{
   robot.classList.remove("speaking");
   statusText.textContent = "SYSTEM ONLINE";
  };
@@ -176,6 +206,15 @@ function stopSpeaking(){
  statusText.textContent = "SYSTEM ONLINE";
 }
 
+// ===== MEMORY SAVING =====
+
+function saveMemory(message){
+ memories.push(message);
+ localStorage.setItem("kalvinMemories",JSON.stringify(memories));
+}
+
+// ===== BIBLE ANSWERS =====
+
 const bibleAnswers = [
  {keys:["who is god","what is god"],answer:"Christians believe God is the Creator. Genesis 1:1 says that God created the heavens and the earth."},
  {keys:["who is jesus","who is jesus christ"],answer:"Jesus Christ is the central figure of Christianity, believed by Christians to be the Son of God and Savior. Read John 3:16."},
@@ -184,7 +223,6 @@ const bibleAnswers = [
  {keys:["how to pray","what is prayer"],answer:"Prayer is communicating with God. Jesus taught about prayer in Matthew 6:5–13."},
  {keys:["what is sin"],answer:"In the Bible, sin means going against God's will. Read Romans 3:23."},
  {keys:["how to be saved","salvation"],answer:"Christian teaching describes salvation as a gift of God's grace through faith. Read Ephesians 2:8–9."},
- {keys:["love"],answer:"The Bible teaches about love in 1 Corinthians 13. It describes love as patient and kind."},
  {keys:["ten commandments"],answer:"The Ten Commandments are teachings given to Moses in Exodus 20."},
  {keys:["who is moses"],answer:"Moses is a major biblical figure who led the Israelites out of Egypt. Read Exodus."},
  {keys:["who is noah"],answer:"Noah is known for building the ark in the story of the flood. Read Genesis 6–9."},
@@ -192,11 +230,14 @@ const bibleAnswers = [
  {keys:["resurrection","did jesus rise"],answer:"The New Testament teaches that Jesus rose from the dead. Read Matthew 28 and John 20."}
 ];
 
+// ===== MAIN ANSWER SYSTEM =====
+
 function getAnswer(message){
  const q = message.toLowerCase().trim();
 
+ // Identity
  if(q.includes("what is your name") || q.includes("who are you"))
-  return "My name is KALVIN, Master Sam. I am your personal AI assistant, version 2.4.";
+  return "My name is KALVIN, Master Sam. I am your personal AI assistant, version 2.5.";
 
  if(q.includes("who is your master") || q.includes("who created you") || q.includes("who is your creator"))
   return "My creator is Sam. I address him as Master Sam.";
@@ -204,23 +245,52 @@ function getAnswer(message){
  if(q.includes("call me"))
   return "I will address you as Master Sam.";
 
+ // Sam profile
+ if(q.includes("who am i") || q.includes("tell me about myself"))
+  return "You are Sam, Master Sam! Your interests include running, track and field, content creation, video editing, technology, and building AI assistants. You are also working on improving yourself.";
+
+ if(q.includes("what are my hobbies") || q.includes("my hobbies"))
+  return "Master Sam, I remember your interests: running, track and field, content creation, video editing, technology, and building AI assistants.";
+
+ // Gwen profile
+ if(q.includes("who is gwen") || q.includes("tell me about gwen") || q.includes("what do you know about gwen"))
+  return "Gwen is someone Master Sam has known since Grade 3. She is described as kind, smart, soft-hearted, and funny. She enjoys doom-scrolling and is good at academics. She is someone Sam likes.";
+
+ if(q.includes("how long have i known gwen"))
+  return "You have known Gwen since Grade 3, Master Sam.";
+
+ // Random Bible verse
+ if(
+  q.includes("bible verse") ||
+  q.includes("give me a verse") ||
+  q.includes("verse of the day") ||
+  q.includes("random verse")
+ ){
+  const verse = kalvinBibleVerses[
+   Math.floor(Math.random()*kalvinBibleVerses.length)
+  ];
+  return "Here is a Bible verse for you, Master Sam: " +
+   verse.reference + ". Meaning: " + verse.meaning +
+   " You can read the full verse in your Bible.";
+ }
+
+ // Remember anything
+ if(q.startsWith("remember that ") || q.startsWith("remember ") || q.startsWith("my hobby is ")){
+  saveMemory(message);
+  return "I saved that in my browser memory, Master Sam.";
+ }
+
+ // Recall memory
+ if(q.includes("what do you remember") || q.includes("what have you remembered")){
+  const profileMemory = "I know you are Sam, Master Sam. I remember your interests and Gwen's profile.";
+  return profileMemory + (memories.length ? " Your additional saved memories: " + memories.join("; ") : " You have no extra saved memories yet.");
+ }
+
  if(q.includes("hello") || q.includes("hi") || q.includes("hey"))
   return "Hello, Master Sam! KALVIN is online. How can I help you?";
 
  if(q.includes("your version"))
-  return "I am running KALVIN AI version 2.4.";
-
- if(q.startsWith("remember that ") || q.startsWith("remember ") || q.startsWith("my hobby is ")){
-  memories.push(message);
-  localStorage.setItem("kalvinMemories",JSON.stringify(memories));
-  return "I saved that in my browser memory, Master Sam.";
- }
-
- if(q.includes("what do you remember") || q.includes("what is my hobby")){
-  return memories.length
-   ? "Here is what I remember: " + memories.join("; ")
-   : "I don't have any saved memories yet. Tell me something and say remember it.";
- }
+  return "I am running KALVIN AI version 2.5.";
 
  for(const item of bibleAnswers){
   if(item.keys.some(key=>q.includes(key))) return item.answer;
@@ -238,6 +308,8 @@ function getAnswer(message){
  return "I understand your message, Master Sam, but I don't have enough information to answer that yet. My current version uses built-in responses, not a full online AI brain.";
 }
 
+// ===== INPUT AND MICROPHONE =====
+
 function sendMessage(){
  const message = input.value.trim();
  if(!message) return;
@@ -254,13 +326,13 @@ function startListening(){
  }
  const recognition = new Recognition();
  recognition.lang = "en-US";
- recognition.onstart = () => statusText.textContent = "LISTENING...";
- recognition.onresult = event => {
+ recognition.onstart = ()=>statusText.textContent = "LISTENING...";
+ recognition.onresult = event=>{
   input.value = event.results[0][0].transcript;
   sendMessage();
  };
- recognition.onerror = () => statusText.textContent = "MICROPHONE ERROR";
- recognition.onend = () => {
+ recognition.onerror = ()=>statusText.textContent = "MICROPHONE ERROR";
+ recognition.onend = ()=>{
   if(statusText.textContent === "LISTENING...") statusText.textContent = "SYSTEM ONLINE";
  };
  recognition.start();
@@ -280,7 +352,7 @@ input.addEventListener("keydown",event=>{
  if(event.key === "Enter") sendMessage();
 });
 
-addMessage("Good day, Master Sam. I am KALVIN AI 2.4. How may I assist you today?","bot");
+addMessage("Good day, Master Sam. I am KALVIN AI 2.5. I remember your profile, Gwen, and I can share Bible verse references. How may I assist you today?","bot");
 </script>
 </body>
 </html>
