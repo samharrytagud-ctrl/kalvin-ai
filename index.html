@@ -1,507 +1,286 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KALVIN AI 2.3</title>
+<title>KALVIN AI 2.4</title>
 
 <style>
 *{box-sizing:border-box}
-
 body{
  margin:0;
- background-color:#050b16;
- background-image:
- linear-gradient(rgba(5,5,15,.35),rgba(5,5,15,.55)),
- url("./robot-red-room.jpg");
- background-position:center;
- background-size:cover;
- background-repeat:no-repeat;
- background-attachment:fixed;
+ min-height:100vh;
+ background:#050b16 url("./robot-red-room.jpg") center/cover no-repeat fixed;
  color:#eaf7ff;
  font-family:Arial,sans-serif;
- min-height:100vh;
  display:flex;
  justify-content:center;
  align-items:center;
  padding:18px;
 }
-
 .app{
  width:100%;
- max-width:850px;
- background:#0c192a;
- border:1px solid #164a68;
- border-radius:22px;
- box-shadow:0 0 35px #00bfff20;
- overflow:hidden;
-}
-
-header{
+ max-width:720px;
+ background:rgba(5,13,27,.94);
+ border:1px solid #36d9ff;
+ border-radius:20px;
  padding:20px;
- background:#10243a;
- border-bottom:1px solid #164a68;
+ box-shadow:0 0 28px #00bfff55;
+}
+header{
  display:flex;
  align-items:center;
- gap:14px;
+ gap:12px;
+ border-bottom:1px solid #24516a;
+ padding-bottom:14px;
 }
-
 .logo{
- width:48px;height:48px;border-radius:50%;
+ width:45px;height:45px;border-radius:50%;
  display:grid;place-items:center;
- background:#062c43;border:2px solid #27dfff;
- color:#38e5ff;font-size:22px;font-weight:bold;
- box-shadow:0 0 20px #00cfff55;
+ background:#102c42;color:#36d9ff;
+ border:2px solid #36d9ff;font-size:24px;font-weight:bold;
 }
-
-header h2{margin:0;letter-spacing:3px}
-header small{color:#42dfff}
-.main{padding:24px}
-
+h1{margin:0;color:#36d9ff;letter-spacing:3px}
+.small{color:#9bb8ca;font-size:12px;margin-top:5px}
 .robot{
- width:170px;height:170px;margin:10px auto 25px;
- border-radius:35% 35% 45% 45%;
- background:linear-gradient(145deg,#314d66,#07111e 65%);
- border:2px solid #3bdfff;
- box-shadow:0 0 35px #00bfff45,inset 0 0 25px #00bfff30;
+ margin:22px auto;
+ width:150px;height:120px;
+ border:3px solid #36d9ff;border-radius:28px;
+ background:linear-gradient(145deg,#172c42,#050b16);
  display:flex;flex-direction:column;
- align-items:center;justify-content:center;gap:24px;
+ align-items:center;justify-content:center;gap:18px;
+ box-shadow:0 0 22px #36d9ff55;
 }
-
 .eyes{display:flex;gap:35px}
 .eye{
- width:32px;height:12px;border-radius:50%;
- background:#32e7ff;box-shadow:0 0 18px #00dfff;
+ width:17px;height:17px;border-radius:50%;
+ background:#36d9ff;box-shadow:0 0 15px #36d9ff;
 }
-
 .mouth{
- width:55px;height:12px;border-radius:8px;
- border:2px solid #36dfff;
- display:flex;align-items:center;justify-content:center;
- gap:3px;overflow:hidden;
+ width:45px;height:7px;border-radius:10px;
+ background:#36d9ff;transition:.12s;
 }
-
-.mouth i{width:4px;height:4px;background:#36dfff}
-
-.robot.speaking .mouth{animation:talk .17s infinite alternate}
-.robot.speaking .mouth i{animation:bars .2s infinite alternate}
-
-@keyframes talk{to{height:27px;width:65px}}
-@keyframes bars{to{height:17px}}
-
-.status{
- text-align:center;color:#42dfff;font-size:12px;
- letter-spacing:2px;margin-bottom:10px;
+.robot.speaking .mouth{
+ height:25px;border-radius:8px;
+ animation:talk .22s infinite alternate;
 }
-
+@keyframes talk{from{height:5px}to{height:27px}}
+.status{text-align:center;color:#36d9ff;font-size:13px}
 .chat{
- height:300px;overflow-y:auto;padding:15px;
- background:#07111e;border-radius:14px;
- border:1px solid #173c55;
+ height:260px;overflow-y:auto;
+ background:#081522;border:1px solid #24516a;
+ border-radius:12px;padding:12px;margin:15px 0;
 }
-
-.message{
- padding:12px 15px;margin:10px 0;
- border-radius:13px;line-height:1.5;
- white-space:pre-wrap;overflow-wrap:anywhere;
+.msg{padding:10px 12px;border-radius:10px;margin:8px 0;line-height:1.45}
+.bot{background:#102b40;color:#eaf7ff}
+.user{background:#16465a;text-align:right}
+input{
+ width:100%;padding:14px;border-radius:10px;
+ border:1px solid #36d9ff;background:#07111f;
+ color:white;font-size:15px;outline:none;
 }
-
-.bot{background:#122c43;border-left:3px solid #36dfff}
-.user{
- background:#173e4e;border-right:3px solid #36dfff;
- text-align:right;
-}
-
-.controls{display:flex;gap:9px;margin-top:15px}
-
-input,textarea{
- background:#081522;color:white;
- border:1px solid #28617b;border-radius:12px;
- padding:14px;font-size:15px;outline:none;
-}
-
-input{flex:1;min-width:0}
-
+.buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 button{
- background:#087d9f;color:white;border:0;
- border-radius:12px;padding:13px 17px;
- cursor:pointer;font-weight:bold;
+ flex:1;min-width:105px;padding:12px 10px;
+ border:1px solid #36d9ff;border-radius:9px;
+ background:#102b40;color:#36d9ff;
+ font-weight:bold;cursor:pointer;
 }
-
-button:hover{background:#10a9cf}
-button:disabled{opacity:.5;cursor:not-allowed}
-
-.memory{margin-top:18px}
-.memory textarea{width:100%;resize:vertical;min-height:85px}
-.memory small{color:#8eb5ca}
-.memory button{margin-top:8px}
-
-.bottom{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
-
-@media(max-width:500px){
- .main{padding:13px}
- .controls{flex-wrap:wrap}
- .controls input{width:100%;flex-basis:100%}
- .chat{height:280px}
-}
+button:hover{background:#17435a}
+footer{text-align:center;color:#7895a8;font-size:11px;margin-top:15px}
 </style>
 </head>
 
 <body>
 <div class="app">
-
-<header>
- <div class="logo">K</div>
- <div>
-  <h2>KALVIN</h2>
-  <small>ARTIFICIAL INTELLIGENCE 2.3</small>
- </div>
-</header>
-
-<div class="main">
+ <header>
+  <div class="logo">K</div>
+  <div>
+   <h1>KALVIN</h1>
+   <div class="small">ARTIFICIAL INTELLIGENCE • VERSION 2.4</div>
+  </div>
+ </header>
 
  <div class="robot" id="robot">
-  <div class="eyes">
-   <div class="eye"></div>
-   <div class="eye"></div>
-  </div>
-  <div class="mouth">
-   <i></i><i></i><i></i><i></i><i></i>
-  </div>
+  <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
+  <div class="mouth"></div>
  </div>
-
  <div class="status" id="status">SYSTEM ONLINE</div>
+
  <div class="chat" id="chat"></div>
 
- <div class="controls">
-  <input id="message" placeholder="Ask KALVIN anything..." autocomplete="off">
-  <button id="send">SEND</button>
+ <input id="userInput" placeholder="Talk to KALVIN..." autocomplete="off">
+
+ <div class="buttons">
+  <button onclick="sendMessage()">SEND</button>
+  <button onclick="startListening()">TALK</button>
+  <button onclick="speakLast()">VOICE ON</button>
+  <button onclick="stopSpeaking()">STOP</button>
+  <button onclick="clearChat()">CLEAR CHAT</button>
  </div>
 
- <div class="bottom">
-  <button id="voice">🔊 VOICE ON</button>
-  <button id="talk">🎙️ TALK TO KALVIN</button>
-  <button id="stop">STOP SPEAKING</button>
-  <button id="clear">CLEAR CHAT</button>
- </div>
-
- <div class="memory">
-  <small>PERSONAL MEMORY — saved on this device</small>
-  <textarea id="memory" placeholder="Tell KALVIN about your hobbies..."></textarea>
-  <button id="saveMemory">SAVE MEMORY</button>
- </div>
-
-</div>
+ <footer>KALVIN AI 2.4 • Personal assistant</footer>
 </div>
 
 <script>
-(() => {
-"use strict";
+const MASTER = "Master Sam";
+const chat = document.getElementById("chat");
+const input = document.getElementById("userInput");
+const statusText = document.getElementById("status");
+const robot = document.getElementById("robot");
 
-const $ = id => document.getElementById(id);
-const chat = $("chat");
-const message = $("message");
-const status = $("status");
-const robot = $("robot");
-const send = $("send");
-const memory = $("memory");
-const voiceButton = $("voice");
-const talkButton = $("talk");
+let lastReply = "";
+let memories = JSON.parse(localStorage.getItem("kalvinMemories") || "[]");
 
-let voiceOn = true;
-let busy = false;
-let history = [];
-let facts = [];
-let recognition = null;
-let listening = false;
-
-const defaultFacts = [
- "Sam enjoys running and track and field.",
- "Sam enjoys content creation and video editing.",
- "Sam is interested in technology and AI projects.",
- "Sam is building KALVIN AI.",
- "Sam prefers short, clear explanations and step-by-step help."
-];
-
-function loadData(key,fallback){
- try{
-  const data=JSON.parse(localStorage.getItem(key));
-  return data ?? fallback;
- }catch{return fallback}
-}
-
-history=loadData("kalvinHistory",[]);
-facts=loadData("kalvinFacts",[]);
-
-if(!Array.isArray(history))history=[];
-if(!Array.isArray(facts))facts=[];
-
-memory.value=localStorage.getItem("kalvinMemory")||defaultFacts.join("\n");
-
-function saveHistory(){
- try{localStorage.setItem("kalvinHistory",JSON.stringify(history.slice(-40)))}catch{}
-}
-
-function saveFacts(){
- try{localStorage.setItem("kalvinFacts",JSON.stringify(facts.slice(-100)))}catch{}
-}
-
-function addMessage(text,who){
- const div=document.createElement("div");
- div.className="message "+who;
- div.textContent=(who==="bot"?"KALVIN: ":"YOU: ")+text;
+function addMessage(text, who){
+ const div = document.createElement("div");
+ div.className = "msg " + who;
+ div.textContent = text;
  chat.appendChild(div);
- chat.scrollTop=chat.scrollHeight;
+ chat.scrollTop = chat.scrollHeight;
 }
 
-function restoreChat(){
- history.forEach(item=>{
-  if(item&&typeof item.content==="string"&&["user","assistant"].includes(item.role)){
-   addMessage(item.content,item.role==="user"?"user":"bot");
-  }
- });
+function reply(text){
+ lastReply = text;
+ addMessage(text,"bot");
+ speak(text);
 }
 
 function speak(text){
- if(!voiceOn||!("speechSynthesis" in window))return;
+ if(!("speechSynthesis" in window)) return;
  speechSynthesis.cancel();
+ const speech = new SpeechSynthesisUtterance(text);
+ speech.lang = "en-US";
+ speech.rate = 0.95;
+ speech.pitch = 0.85;
 
- const speech=new SpeechSynthesisUtterance(text);
- speech.lang="en-US";
- speech.rate=.94;
- speech.pitch=.78;
-
- speech.onstart=()=>robot.classList.add("speaking");
- speech.onend=()=>robot.classList.remove("speaking");
- speech.onerror=()=>robot.classList.remove("speaking");
-
+ speech.onstart = () => {
+  robot.classList.add("speaking");
+  statusText.textContent = "KALVIN IS SPEAKING...";
+ };
+ speech.onend = () => {
+  robot.classList.remove("speaking");
+  statusText.textContent = "SYSTEM ONLINE";
+ };
+ speech.onerror = () => {
+  robot.classList.remove("speaking");
+  statusText.textContent = "SYSTEM ONLINE";
+ };
  speechSynthesis.speak(speech);
 }
 
-function remember(text){
- if(!text.trim())return;
- facts.push(text.trim());
- facts=facts.slice(-100);
- saveFacts();
+function stopSpeaking(){
+ if("speechSynthesis" in window) speechSynthesis.cancel();
+ robot.classList.remove("speaking");
+ statusText.textContent = "SYSTEM ONLINE";
 }
 
-function getMemory(){
- return [memory.value.trim(),...facts].filter(Boolean).join("\n");
-}
+const bibleAnswers = [
+ {keys:["who is god","what is god"],answer:"Christians believe God is the Creator. Genesis 1:1 says that God created the heavens and the earth."},
+ {keys:["who is jesus","who is jesus christ"],answer:"Jesus Christ is the central figure of Christianity, believed by Christians to be the Son of God and Savior. Read John 3:16."},
+ {keys:["holy spirit"],answer:"Christians believe the Holy Spirit is God's Spirit, who guides and helps believers. Read John 14:26."},
+ {keys:["what is the bible"],answer:"The Bible is a collection of sacred books containing teachings, history, poetry, and accounts of faith."},
+ {keys:["how to pray","what is prayer"],answer:"Prayer is communicating with God. Jesus taught about prayer in Matthew 6:5–13."},
+ {keys:["what is sin"],answer:"In the Bible, sin means going against God's will. Read Romans 3:23."},
+ {keys:["how to be saved","salvation"],answer:"Christian teaching describes salvation as a gift of God's grace through faith. Read Ephesians 2:8–9."},
+ {keys:["love"],answer:"The Bible teaches about love in 1 Corinthians 13. It describes love as patient and kind."},
+ {keys:["ten commandments"],answer:"The Ten Commandments are teachings given to Moses in Exodus 20."},
+ {keys:["who is moses"],answer:"Moses is a major biblical figure who led the Israelites out of Egypt. Read Exodus."},
+ {keys:["who is noah"],answer:"Noah is known for building the ark in the story of the flood. Read Genesis 6–9."},
+ {keys:["who is david"],answer:"David was a king of Israel, known for facing Goliath and for the Psalms."},
+ {keys:["resurrection","did jesus rise"],answer:"The New Testament teaches that Jesus rose from the dead. Read Matthew 28 and John 20."}
+];
 
-function calculate(q){
- const match=q.match(/(-?\d+(?:\.\d+)?)\s*([+\-*x×÷/])\s*(-?\d+(?:\.\d+)?)/);
- if(!match)return null;
+function getAnswer(message){
+ const q = message.toLowerCase().trim();
 
- const a=Number(match[1]),b=Number(match[3]),op=match[2];
- let result;
+ if(q.includes("what is your name") || q.includes("who are you"))
+  return "My name is KALVIN, Master Sam. I am your personal AI assistant, version 2.4.";
 
- switch(op){
-  case "+":result=a+b;break;
-  case "-":result=a-b;break;
-  case "*":case "x":case "×":result=a*b;break;
-  case "/":case "÷":if(b===0)return "Division by zero is undefined.";result=a/b;break;
-  default:return null;
- }
- return "The answer is "+result+".";
-}
+ if(q.includes("who is your master") || q.includes("who created you") || q.includes("who is your creator"))
+  return "My creator is Sam. I address him as Master Sam.";
 
-function answer(text){
- const q=text.toLowerCase().trim();
- const saved=getMemory();
+ if(q.includes("call me"))
+  return "I will address you as Master Sam.";
 
- if(/^(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(q))
-  return "Hello, Sam! KALVIN systems are online. What shall we work on today?";
+ if(q.includes("hello") || q.includes("hi") || q.includes("hey"))
+  return "Hello, Master Sam! KALVIN is online. How can I help you?";
 
- if(q.includes("how are you"))return "All systems operational, Sam. Ready for your next task!";
- if(q.includes("thank"))return "You're welcome, Sam!";
- if(q.includes("who am i")||q.includes("what is my name"))return "Your name is Sam. I remember your interests and projects.";
- if(q.includes("what is your name")||q.includes("who are you"))return "I am KALVIN, your personal AI assistant. Version 2.3.";
- if(q.includes("who made you")||q.includes("who created you"))return "Sam is building me! My name is KALVIN.";
- if(q.includes("who is gwen")||q.includes("tell me about gwen"))return "According to my saved memory, Gwen is beautiful, smart, kind and soft-hearted. She also loves doom-scrolling.";
+ if(q.includes("your version"))
+  return "I am running KALVIN AI version 2.4.";
 
- if(q.includes("what do you remember")||q.includes("what do you know about me"))
-  return saved?"Here is what I remember:\n"+saved:"My memory is empty.";
-
- if(q.includes("what are my hobbies")||q.includes("my hobbies"))
-  return "Your interests include running, track and field, content creation, video editing and building AI projects.";
-
- if(q.startsWith("remember")){
-  const fact=text.replace(/^remember( that)?\s*/i,"").trim();
-  if(!fact)return "What would you like me to remember?";
-  remember(fact);
-  return "Memory updated successfully, Sam.";
+ if(q.startsWith("remember that ") || q.startsWith("remember ") || q.startsWith("my hobby is ")){
+  memories.push(message);
+  localStorage.setItem("kalvinMemories",JSON.stringify(memories));
+  return "I saved that in my browser memory, Master Sam.";
  }
 
- if(q.includes("forget that")||q.includes("forget this")){
-  facts=[];saveFacts();
-  return "Extra saved facts cleared. Your main memory box remains.";
+ if(q.includes("what do you remember") || q.includes("what is my hobby")){
+  return memories.length
+   ? "Here is what I remember: " + memories.join("; ")
+   : "I don't have any saved memories yet. Tell me something and say remember it.";
  }
 
- if(q.includes("what time is it"))return "Your device time is "+new Date().toLocaleTimeString()+".";
- if(q.includes("what is today's date")||q.includes("what day is it"))
-  return "Today is "+new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"})+".";
-
- if(q.includes("joke")){
-  const jokes=[
-   "Why did the computer go to the doctor? Because it had a virus!",
-   "Why was the math book sad? It had too many problems!",
-   "Why did the robot go on vacation? It needed to recharge!",
-   "What do you call a sleeping dinosaur? A dino-snore!"
-  ];
-  return jokes[Math.floor(Math.random()*jokes.length)];
+ for(const item of bibleAnswers){
+  if(item.keys.some(key=>q.includes(key))) return item.answer;
  }
 
- if(q.includes("riddle"))return "Here's a riddle: What has keys but cannot open locks?";
- if(q.includes("what is ai"))return "AI means Artificial Intelligence. It allows computer systems to perform tasks that normally require human intelligence.";
- if(q.includes("what is html"))return "HTML creates the structure of websites.";
- if(q.includes("what is css"))return "CSS controls the appearance and design of websites.";
- if(q.includes("what is javascript"))return "JavaScript makes websites interactive.";
+ if(q.includes("thank"))
+  return "You're welcome, Master Sam. I'm ready to assist.";
 
- const math=calculate(q);
- if(math!==null)return math;
+ if(q.includes("time"))
+  return "The current time on your device is " + new Date().toLocaleTimeString() + ".";
 
- if(q.includes("are you smart"))
-  return "I have local responses, saved memory, calculations and voice features. I still need an online AI connection for broader intelligence.";
+ if(q.includes("date") || q.includes("today"))
+  return "Today's date is " + new Date().toLocaleDateString() + ".";
 
- if(q.includes("what version"))return "I am running KALVIN AI version 2.3.";
-
- return "I don't know enough to answer that accurately yet, Sam. I need an online AI connection for broader conversations.";
+ return "I understand your message, Master Sam, but I don't have enough information to answer that yet. My current version uses built-in responses, not a full online AI brain.";
 }
 
-function respond(text){
- const reply=answer(text);
- history.push({role:"assistant",content:reply});
- history=history.slice(-40);
- saveHistory();
- addMessage(reply,"bot");
- status.textContent="SYSTEM ONLINE";
- speak(reply);
+function sendMessage(){
+ const message = input.value.trim();
+ if(!message) return;
+ addMessage(message,"user");
+ input.value = "";
+ reply(getAnswer(message));
 }
 
-function askKalvin(){
- const text=message.value.trim();
- if(!text||busy)return;
-
- addMessage(text,"user");
- message.value="";
- history.push({role:"user",content:text});
- history=history.slice(-40);
- saveHistory();
-
- busy=true;
- send.disabled=true;
- status.textContent="PROCESSING...";
-
- setTimeout(()=>{
-  respond(text);
-  busy=false;
-  send.disabled=false;
-  message.focus();
- },350);
-}
-
-const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-
-if(SpeechRecognition){
- recognition=new SpeechRecognition();
- recognition.lang="en-US";
- recognition.continuous=false;
- recognition.interimResults=false;
- recognition.maxAlternatives=1;
-
- recognition.onstart=()=>{
-  listening=true;
-  talkButton.textContent="🔴 LISTENING...";
-  status.textContent="LISTENING...";
- };
-
- recognition.onresult=event=>{
-  const spokenText=event.results[0][0].transcript.trim();
-  if(spokenText){
-   message.value=spokenText;
-   status.textContent="VOICE RECEIVED";
-   askKalvin();
-  }
- };
-
- recognition.onerror=event=>{
-  const errors={
-   "not-allowed":"MICROPHONE PERMISSION DENIED",
-   "no-speech":"NO SPEECH DETECTED",
-   "audio-capture":"MICROPHONE NOT FOUND",
-   "network":"VOICE NETWORK ERROR",
-   "aborted":"LISTENING STOPPED"
-  };
-  status.textContent=errors[event.error]||"MICROPHONE ERROR";
- };
-
- recognition.onend=()=>{
-  listening=false;
-  talkButton.textContent="🎙️ TALK TO KALVIN";
-  if(status.textContent==="LISTENING...")status.textContent="SYSTEM ONLINE";
- };
-}else{
- talkButton.disabled=true;
- talkButton.textContent="MIC NOT SUPPORTED";
-}
-
-talkButton.addEventListener("click",()=>{
- if(!recognition){
-  status.textContent="USE CHROME WITH VOICE SUPPORT";
+function startListening(){
+ const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+ if(!Recognition){
+  reply("Voice recognition is not supported in this browser.");
   return;
  }
- if(listening){recognition.stop();return}
- if(busy){status.textContent="WAIT FOR CURRENT RESPONSE";return}
- try{recognition.start()}
- catch(error){status.textContent="MICROPHONE BUSY - TRY AGAIN"}
-});
-
-send.addEventListener("click",askKalvin);
-message.addEventListener("keydown",event=>{
- if(event.key==="Enter")askKalvin();
-});
-
-voiceButton.addEventListener("click",()=>{
- voiceOn=!voiceOn;
- voiceButton.textContent=voiceOn?"🔊 VOICE ON":"🔇 VOICE OFF";
- if(!voiceOn){
-  if("speechSynthesis" in window)speechSynthesis.cancel();
-  robot.classList.remove("speaking");
- }
-});
-
-$("stop").addEventListener("click",()=>{
- if("speechSynthesis" in window)speechSynthesis.cancel();
- robot.classList.remove("speaking");
-});
-
-$("clear").addEventListener("click",()=>{
- chat.innerHTML="";
- history=[];
- saveHistory();
- status.textContent="CHAT CLEARED";
-});
-
-$("saveMemory").addEventListener("click",()=>{
- try{
-  localStorage.setItem("kalvinMemory",memory.value);
-  status.textContent="MEMORY SAVED";
- }catch{status.textContent="MEMORY SAVE FAILED"}
-});
-
-restoreChat();
-
-if(!history.length){
- const greeting="Good day, Sam. KALVIN systems are online. How may I assist you today?";
- addMessage(greeting,"bot");
- history.push({role:"assistant",content:greeting});
- saveHistory();
+ const recognition = new Recognition();
+ recognition.lang = "en-US";
+ recognition.onstart = () => statusText.textContent = "LISTENING...";
+ recognition.onresult = event => {
+  input.value = event.results[0][0].transcript;
+  sendMessage();
+ };
+ recognition.onerror = () => statusText.textContent = "MICROPHONE ERROR";
+ recognition.onend = () => {
+  if(statusText.textContent === "LISTENING...") statusText.textContent = "SYSTEM ONLINE";
+ };
+ recognition.start();
 }
 
-})();
+function speakLast(){
+ if(lastReply) speak(lastReply);
+}
+
+function clearChat(){
+ chat.innerHTML = "";
+ stopSpeaking();
+ addMessage("Chat cleared. KALVIN is ready, Master Sam.","bot");
+}
+
+input.addEventListener("keydown",event=>{
+ if(event.key === "Enter") sendMessage();
+});
+
+addMessage("Good day, Master Sam. I am KALVIN AI 2.4. How may I assist you today?","bot");
 </script>
 </body>
 </html>
-```
