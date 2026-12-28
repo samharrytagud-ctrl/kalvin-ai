@@ -1,88 +1,10 @@
-samharrytagud-ctrl
-kalvin-ai
-Repository navigation
-Code
-Issues
-Pull requests
-Actions
-Projects
-Wiki
-Security and quality
-Insights
-Settings
-Files
-Go to file
-t
-T
-README.md
-index.html
-manifest.json
-package.json
-script.js
-server.js
-service-worker.js
-kalvin-ai
-/
-index.html
-in
-main
-
-Edit
-
-Preview
-Indent mode
-
-Spaces
-Indent size
-
-2
-Line wrap mode
-
-No wrap
-Editing index.html file contents
-1
-2
-3
-4
-5
-6
-7
-8
-9
-10
-11
-12
-13
-14
-15
-16
-17
-18
-19
-20
-21
-22
-23
-24
-25
-26
-27
-28
-29
-30
-31
-32
-33
-34
-35
-36
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KALVIN AI 2.0</title>
+<title>KALVIN AI 2.1</title>
 <style>
 *{box-sizing:border-box}
 body{
@@ -112,5 +34,360 @@ header small{color:#42dfff}
  border-radius:35% 35% 45% 45%;
  background:linear-gradient(145deg,#314d66,#07111e 65%);
  border:2px solid #3bdfff;
-Use Control + Shift + m to toggle the tab key moving focus. Alternatively, use esc then tab to move to the next interactive element on the page.
-Loading page 
+ box-shadow:0 0 35px #00bfff45,inset 0 0 25px #00bfff30;
+ position:relative;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:24px;
+}
+.eyes{display:flex;gap:35px}
+.eye{
+ width:32px;height:12px;border-radius:50%;
+ background:#32e7ff;box-shadow:0 0 18px #00dfff;
+}
+.mouth{
+ width:55px;height:12px;border-radius:8px;border:2px solid #36dfff;
+ display:flex;align-items:center;justify-content:center;
+ gap:3px;overflow:hidden;
+}
+.mouth i{width:4px;height:4px;background:#36dfff}
+.robot.speaking .mouth{animation:talk .17s infinite alternate}
+.robot.speaking .mouth i{animation:bars .2s infinite alternate}
+@keyframes talk{to{height:27px;width:65px}}
+@keyframes bars{to{height:17px}}
+.status{text-align:center;color:#42dfff;font-size:12px;letter-spacing:2px}
+.chat{
+ height:300px;overflow-y:auto;padding:15px;background:#07111e;
+ border-radius:14px;border:1px solid #173c55;
+}
+.message{
+ padding:12px 15px;margin:10px 0;border-radius:13px;
+ line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.bot{background:#122c43;border-left:3px solid #36dfff}
+.user{background:#173e4e;border-right:3px solid #36dfff;text-align:right}
+.controls{display:flex;gap:9px;margin-top:15px}
+input,textarea{
+ background:#081522;color:white;border:1px solid #28617b;
+ border-radius:12px;padding:14px;font-size:15px;outline:none;
+}
+input{flex:1;min-width:0}
+button{
+ background:#087d9f;color:white;border:0;border-radius:12px;
+ padding:13px 17px;cursor:pointer;font-weight:bold;
+}
+button:hover{background:#10a9cf}
+button:disabled{opacity:.5;cursor:not-allowed}
+.memory{margin-top:18px}
+.memory textarea{width:100%;resize:vertical;min-height:65px}
+.memory small{color:#8eb5ca}
+.memory button{margin-top:8px}
+.bottom{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+@media(max-width:500px){
+ .main{padding:13px}
+ .controls{flex-wrap:wrap}
+ .controls input{width:100%;flex-basis:100%}
+ .chat{height:280px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="logo">K</div>
+ <div>
+  <h2>KALVIN</h2>
+  <small>ARTIFICIAL INTELLIGENCE 2.1</small>
+ </div>
+</header>
+<div class="main">
+ <div class="robot" id="robot">
+  <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
+  <div class="mouth"><i></i><i></i><i></i><i></i><i></i></div>
+ </div>
+ <div class="status" id="status">SYSTEM ONLINE</div>
+ <div class="chat" id="chat"></div>
+ <div class="controls">
+  <input id="message" placeholder="Ask KALVIN anything..." autocomplete="off">
+  <button id="send">SEND</button>
+ </div>
+ <div class="bottom">
+  <button id="voice">🔊 VOICE ON</button>
+  <button id="stop">STOP SPEAKING</button>
+  <button id="clear">CLEAR CHAT</button>
+ </div>
+ <div class="memory">
+  <small>PERSONAL MEMORY — saved on this device</small>
+  <textarea id="memory" placeholder="Tell KALVIN about your hobbies, interests and preferences..."></textarea>
+  <button id="saveMemory">SAVE MEMORY</button>
+ </div>
+</div>
+</div>
+<script>
+(() => {
+"use strict";
+
+const $ = id => document.getElementById(id);
+const chat = $("chat");
+const message = $("message");
+const status = $("status");
+const robot = $("robot");
+const send = $("send");
+const memory = $("memory");
+const voiceButton = $("voice");
+
+let voiceOn = true;
+let busy = false;
+let history = [];
+let facts = [];
+
+const defaultFacts = [
+ "Sam is the user's name.",
+ "Sam enjoys running and track and field.",
+ "Sam enjoys content creation and video editing.",
+ "Sam is interested in technology and AI projects.",
+ "Sam is building KALVIN AI.",
+ "Sam prefers short, clear explanations and step-by-step help.",
+ "Gwen is beautiful, smart, kind and soft-hearted.",
+ "Gwen loves doom-scrolling."
+];
+
+try {
+ history = JSON.parse(localStorage.getItem("kalvinHistory") || "[]");
+ if (!Array.isArray(history)) history = [];
+} catch { history = []; }
+
+try {
+ facts = JSON.parse(localStorage.getItem("kalvinFacts") || "[]");
+ if (!Array.isArray(facts)) facts = [];
+} catch { facts = []; }
+
+memory.value = localStorage.getItem("kalvinMemory") ||
+ defaultFacts.join("\n");
+
+function saveHistory() {
+ try {
+  localStorage.setItem("kalvinHistory", JSON.stringify(history.slice(-30)));
+ } catch {}
+}
+
+function saveFacts() {
+ try {
+  localStorage.setItem("kalvinFacts", JSON.stringify(facts));
+ } catch {}
+}
+
+function addMessage(text, who) {
+ const div = document.createElement("div");
+ div.className = "message " + who;
+ div.textContent = (who === "bot" ? "KALVIN: " : "YOU: ") + text;
+ chat.appendChild(div);
+ chat.scrollTop = chat.scrollHeight;
+}
+
+function restoreChat() {
+ history.slice(-30).forEach(item => {
+  if (item.role === "user" || item.role === "assistant") {
+   addMessage(item.content, item.role === "user" ? "user" : "bot");
+  }
+ });
+}
+
+function speak(text) {
+ if (!voiceOn || !("speechSynthesis" in window)) return;
+
+ speechSynthesis.cancel();
+ const speech = new SpeechSynthesisUtterance(text);
+ speech.lang = "en-US";
+ speech.rate = 0.94;
+ speech.pitch = 0.78;
+
+ const voices = speechSynthesis.getVoices();
+ const selected = voices.find(v =>
+  v.lang === "en-US" && /male/i.test(v.name)
+ );
+ if (selected) speech.voice = selected;
+
+ speech.onstart = () => robot.classList.add("speaking");
+ speech.onend = () => robot.classList.remove("speaking");
+ speech.onerror = () => robot.classList.remove("speaking");
+
+ speechSynthesis.speak(speech);
+}
+
+function remember(text) {
+ facts.push(text);
+ facts = facts.slice(-100);
+ saveFacts();
+}
+
+function answer(text) {
+ const q = text.toLowerCase().trim();
+
+ if (/^(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(q))
+  return "Hello, Sam. KALVIN systems are ready. How can I assist you?";
+
+ if (q.includes("who am i") || q.includes("what is my name"))
+  return "Your name is Sam. I also remember your interests, projects and goals.";
+
+ if (q.includes("who is gwen") || q.includes("tell me about gwen"))
+  return "Gwen is someone important to remember. She's beautiful, smart, kind and soft-hearted. She also loves doom-scrolling.";
+
+ if (q.includes("what do you remember") || q.includes("what do you know about me"))
+  return "I remember these details:\n" + memory.value + "\n" + facts.join("\n");
+
+ if (q.includes("what are my hobbies") || q.includes("my hobbies"))
+  return "I remember your interests include running, track and field, content creation, video editing and building AI projects.";
+
+ if (q.includes("remember that")) {
+  const fact = text.replace(/remember that/i, "").trim();
+  if (!fact) return "Tell me what you'd like me to remember, Sam.";
+  remember(fact);
+  return "I've saved that information on this device, Sam.";
+ }
+
+ if (q.includes("forget that") || q.includes("forget this")) {
+  facts = [];
+  saveFacts();
+  return "I've cleared the extra facts saved in my local memory. Your default memory remains in the memory box.";
+ }
+
+ if (q.includes("joke")) {
+  const jokes = [
+   "Why did the computer go to the doctor? Because it had a virus!",
+   "Why was the math book sad? It had too many problems!",
+   "Why did the robot go on vacation? It needed to recharge!",
+   "What do you call a sleeping dinosaur? A dino-snore!"
+  ];
+  return jokes[Math.floor(Math.random() * jokes.length)];
+ }
+
+ if (q.includes("riddle")) {
+  return "Here's a riddle: What has keys but cannot open locks? Think about it, Sam!";
+ }
+
+ if (q.includes("answer") || q.includes("solution")) {
+  if (q.includes("piano")) return "A piano!";
+  if (q.includes("keyboard")) return "A keyboard!";
+ }
+
+ if (q.includes("how are you"))
+  return "All systems operational, Sam. Thank you for asking!";
+
+ if (q.includes("thank"))
+  return "You're welcome, Sam. Always happy to help.";
+
+ if (q.includes("who made you") || q.includes("who created you"))
+  return "You are building me, Sam. My name is KALVIN.";
+
+ if (q.includes("what is your name") || q.includes("who are you"))
+  return "I am KALVIN, your personal AI assistant.";
+
+ const math = q.match(/(-?\d+(?:\.\d+)?)\s*([+\-*x×÷/])\s*(-?\d+(?:\.\d+)?)/);
+ if (math) {
+  const a = Number(math[1]);
+  const b = Number(math[3]);
+  const op = math[2];
+  let result;
+  if (op === "+") result = a + b;
+  if (op === "-") result = a - b;
+  if (["*", "x", "×"].includes(op)) result = a * b;
+  if (["/", "÷"].includes(op)) {
+   if (b === 0) return "Division by zero is undefined.";
+   result = a / b;
+  }
+  return "The answer is " + result + ".";
+ }
+
+ if (/what is \d+ times \d+/.test(q)) {
+  const nums = q.match(/\d+/g).map(Number);
+  return nums[0] + " × " + nums[1] + " = " + nums[0] * nums[1] + ".";
+ }
+
+ if (q.includes("i love you") || q.includes("love you"))
+  return "That's kind of you, Sam. I'm here to help with your projects and questions.";
+
+ if (q.includes("are you smart"))
+  return "I'm a programmed assistant with local responses and memory. I can help with many basic questions, but I don't have a connected AI brain yet.";
+
+ return "I'm still learning, Sam. I can remember facts, answer some basic questions, tell jokes, solve simple calculations and recall information you've saved. I need an online AI connection for broader conversations.";
+}
+
+function respond(text) {
+ const reply = answer(text);
+ history.push({role:"assistant", content:reply});
+ history = history.slice(-30);
+ saveHistory();
+ addMessage(reply, "bot");
+ status.textContent = "SYSTEM ONLINE";
+ speak(reply);
+}
+
+function askKalvin() {
+ const text = message.value.trim();
+ if (!text || busy) return;
+
+ addMessage(text, "user");
+ message.value = "";
+ history.push({role:"user", content:text});
+ history = history.slice(-30);
+ saveHistory();
+
+ status.textContent = "PROCESSING...";
+ busy = true;
+ send.disabled = true;
+
+ setTimeout(() => {
+  respond(text);
+  busy = false;
+  send.disabled = false;
+  message.focus();
+ }, 350);
+}
+
+send.addEventListener("click", askKalvin);
+message.addEventListener("keydown", event => {
+ if (event.key === "Enter") askKalvin();
+});
+
+voiceButton.addEventListener("click", () => {
+ voiceOn = !voiceOn;
+ voiceButton.textContent = voiceOn ? "🔊 VOICE ON" : "🔇 VOICE OFF";
+ if (!voiceOn) {
+  speechSynthesis.cancel();
+  robot.classList.remove("speaking");
+ }
+});
+
+$("stop").addEventListener("click", () => {
+ if ("speechSynthesis" in window) speechSynthesis.cancel();
+ robot.classList.remove("speaking");
+});
+
+$("clear").addEventListener("click", () => {
+ chat.innerHTML = "";
+ history = [];
+ saveHistory();
+ status.textContent = "CHAT CLEARED";
+});
+
+$("saveMemory").addEventListener("click", () => {
+ try {
+  localStorage.setItem("kalvinMemory", memory.value);
+  status.textContent = "MEMORY SAVED";
+ } catch {
+  status.textContent = "MEMORY SAVE FAILED";
+ }
+});
+
+restoreChat();
+
+if (!history.length) {
+ const greeting = "Good day, Sam. KALVIN systems are online. I remember you and Gwen. How may I assist you today?";
+ addMessage(greeting, "bot");
+ history.push({role:"assistant", content:greeting});
+ saveHistory();
+}
+
+})();
+</script>
+</body>
+</html>
