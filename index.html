@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KALVIN AI 2.2</title>
+<title>KALVIN AI 2.3</title>
 
 <style>
 *{box-sizing:border-box}
@@ -56,7 +56,6 @@ header{
 
 header h2{margin:0;letter-spacing:3px}
 header small{color:#42dfff}
-
 .main{padding:24px}
 
 .robot{
@@ -214,7 +213,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
  <div class="logo">K</div>
  <div>
   <h2>KALVIN</h2>
-  <small>ARTIFICIAL INTELLIGENCE 2.2</small>
+  <small>ARTIFICIAL INTELLIGENCE 2.3</small>
  </div>
 </header>
 
@@ -241,14 +240,14 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
  <div class="bottom">
   <button id="voice">🔊 VOICE ON</button>
+  <button id="talk">🎙️ TALK TO KALVIN</button>
   <button id="stop">STOP SPEAKING</button>
   <button id="clear">CLEAR CHAT</button>
  </div>
 
  <div class="memory">
   <small>PERSONAL MEMORY — saved on this device</small>
-  <textarea id="memory"
-   placeholder="Tell KALVIN about your hobbies, interests and preferences..."></textarea>
+  <textarea id="memory" placeholder="Tell KALVIN about your hobbies..."></textarea>
   <button id="saveMemory">SAVE MEMORY</button>
  </div>
 
@@ -268,11 +267,14 @@ const robot = $("robot");
 const send = $("send");
 const memory = $("memory");
 const voiceButton = $("voice");
+const talkButton = $("talk");
 
 let voiceOn = true;
 let busy = false;
 let history = [];
 let facts = [];
+let recognition = null;
+let listening = false;
 
 const defaultFacts = [
  "Sam is the user's name.",
@@ -285,422 +287,384 @@ const defaultFacts = [
  "Gwen loves doom-scrolling."
 ];
 
-// LOAD SAVED DATA
-function loadData(key, fallback) {
- try {
+// STORAGE
+function loadData(key,fallback){
+ try{
   const data = JSON.parse(localStorage.getItem(key));
   return data ?? fallback;
- } catch {
+ }catch{
   return fallback;
  }
 }
 
-history = loadData("kalvinHistory", []);
-facts = loadData("kalvinFacts", []);
+history = loadData("kalvinHistory",[]);
+facts = loadData("kalvinFacts",[]);
 
-if (!Array.isArray(history)) history = [];
-if (!Array.isArray(facts)) facts = [];
+if(!Array.isArray(history)) history=[];
+if(!Array.isArray(facts)) facts=[];
 
 memory.value =
  localStorage.getItem("kalvinMemory") ||
  defaultFacts.join("\n");
 
-// SAVE DATA
-function saveHistory() {
- try {
-  localStorage.setItem(
-   "kalvinHistory",
-   JSON.stringify(history.slice(-40))
-  );
- } catch {}
+function saveHistory(){
+ try{
+  localStorage.setItem("kalvinHistory",JSON.stringify(history.slice(-40)));
+ }catch{}
 }
 
-function saveFacts() {
- try {
-  localStorage.setItem(
-   "kalvinFacts",
-   JSON.stringify(facts.slice(-100))
-  );
- } catch {}
+function saveFacts(){
+ try{
+  localStorage.setItem("kalvinFacts",JSON.stringify(facts.slice(-100)));
+ }catch{}
 }
 
-function addMessage(text, who) {
- const div = document.createElement("div");
- div.className = "message " + who;
-
- div.textContent =
-  (who === "bot" ? "KALVIN: " : "YOU: ") + text;
-
+function addMessage(text,who){
+ const div=document.createElement("div");
+ div.className="message "+who;
+ div.textContent=(who==="bot"?"KALVIN: ":"YOU: ")+text;
  chat.appendChild(div);
- chat.scrollTop = chat.scrollHeight;
+ chat.scrollTop=chat.scrollHeight;
 }
 
-function restoreChat() {
- history.forEach(item => {
-  if (
-   item &&
-   typeof item.content === "string" &&
-   ["user","assistant"].includes(item.role)
-  ) {
-   addMessage(
-    item.content,
-    item.role === "user" ? "user" : "bot"
-   );
+function restoreChat(){
+ history.forEach(item=>{
+  if(item && typeof item.content==="string" &&
+  ["user","assistant"].includes(item.role)){
+   addMessage(item.content,item.role==="user"?"user":"bot");
   }
  });
 }
 
-// ROBOT VOICE
-function speak(text) {
- if (!voiceOn || !("speechSynthesis" in window)) return;
+// SPEECH OUTPUT
+function speak(text){
+ if(!voiceOn || !("speechSynthesis" in window)) return;
 
  speechSynthesis.cancel();
 
- const speech = new SpeechSynthesisUtterance(text);
+ const speech=new SpeechSynthesisUtterance(text);
+ speech.lang="en-US";
+ speech.rate=0.94;
+ speech.pitch=0.78;
 
- speech.lang = "en-US";
- speech.rate = 0.94;
- speech.pitch = 0.78;
-
- const voices = speechSynthesis.getVoices();
-
- const selected = voices.find(v =>
-  v.lang === "en-US" && /male/i.test(v.name)
+ const voices=speechSynthesis.getVoices();
+ const selected=voices.find(v=>
+  v.lang==="en-US" && /male/i.test(v.name)
  );
 
- if (selected) speech.voice = selected;
+ if(selected) speech.voice=selected;
 
- speech.onstart = () => {
+ speech.onstart=()=>{
   robot.classList.add("speaking");
  };
 
- speech.onend = () => {
+ speech.onend=()=>{
   robot.classList.remove("speaking");
  };
 
- speech.onerror = () => {
+ speech.onerror=()=>{
   robot.classList.remove("speaking");
  };
 
  speechSynthesis.speak(speech);
 }
 
-// MEMORY SYSTEM
-function remember(text) {
- if (!text.trim()) return;
-
+// MEMORY
+function remember(text){
+ if(!text.trim()) return;
  facts.push(text.trim());
- facts = facts.slice(-100);
-
+ facts=facts.slice(-100);
  saveFacts();
 }
 
-function getMemory() {
- return [
-  memory.value.trim(),
-  ...facts
- ].filter(Boolean).join("\n");
+function getMemory(){
+ return [memory.value.trim(),...facts]
+ .filter(Boolean).join("\n");
 }
 
-function forgetFacts() {
- facts = [];
- saveFacts();
-}
-
-// SAFE BASIC CALCULATOR
-function calculate(q) {
- const match = q.match(
-  /(-?\d+(?:\.\d+)?)\s*([+\-*x×÷/])\s*(-?\d+(?:\.\d+)?)/
+// CALCULATOR
+function calculate(q){
+ const match=q.match(
+ /(-?\d+(?:\.\d+)?)\s*([+\-*x×÷/])\s*(-?\d+(?:\.\d+)?)/
  );
 
- if (!match) return null;
+ if(!match) return null;
 
- const a = Number(match[1]);
- const b = Number(match[3]);
- const op = match[2];
-
+ const a=Number(match[1]);
+ const b=Number(match[3]);
+ const op=match[2];
  let result;
 
- switch(op) {
-  case "+": result = a + b; break;
-  case "-": result = a - b; break;
+ switch(op){
+  case "+": result=a+b; break;
+  case "-": result=a-b; break;
   case "*":
   case "x":
-  case "×": result = a * b; break;
+  case "×": result=a*b; break;
   case "/":
   case "÷":
-   if (b === 0) return "Division by zero is undefined.";
-   result = a / b;
+   if(b===0) return "Division by zero is undefined.";
+   result=a/b;
    break;
   default: return null;
  }
 
- return "The answer is " + result + ".";
+ return "The answer is "+result+".";
 }
 
-// RESPONSE ENGINE
-function answer(text) {
- const q = text.toLowerCase().trim();
- const saved = getMemory();
+// LOCAL RESPONSE ENGINE
+function answer(text){
+ const q=text.toLowerCase().trim();
+ const saved=getMemory();
 
- // GREETINGS
- if (/^(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(q))
+ if(/^(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(q))
   return "Hello, Sam! KALVIN systems are online. What shall we work on today?";
 
- if (q.includes("how are you"))
+ if(q.includes("how are you"))
   return "All systems operational, Sam. Ready for your next task!";
 
- if (q.includes("thank"))
-  return "You're welcome, Sam! Is there anything else you need help with?";
+ if(q.includes("thank"))
+  return "You're welcome, Sam!";
 
- // IDENTITY
- if (
-  q.includes("who am i") ||
-  q.includes("what is my name")
- )
-  return "Your name is Sam. I remember your interests and projects from my saved memory.";
+ if(q.includes("who am i") || q.includes("what is my name"))
+  return "Your name is Sam. I remember your interests and projects.";
 
- if (
-  q.includes("what is your name") ||
-  q.includes("who are you")
- )
-  return "I am KALVIN, your personal AI assistant. Version 2.2.";
+ if(q.includes("what is your name") || q.includes("who are you"))
+  return "I am KALVIN, your personal AI assistant. Version 2.3.";
 
- if (
-  q.includes("who made you") ||
-  q.includes("who created you")
- )
+ if(q.includes("who made you") || q.includes("who created you"))
   return "Sam is building me! My name is KALVIN.";
 
- // GWEN
- if (
-  q.includes("who is gwen") ||
-  q.includes("tell me about gwen")
- )
+ if(q.includes("who is gwen") || q.includes("tell me about gwen"))
   return "According to my saved memory, Gwen is beautiful, smart, kind and soft-hearted. She also loves doom-scrolling.";
 
- // MEMORY
- if (
-  q.includes("what do you remember") ||
-  q.includes("what do you know about me")
- )
-  return saved
-   ? "Here is what I currently remember:\n" + saved
-   : "My memory is currently empty.";
+ if(q.includes("what do you remember") || q.includes("what do you know about me"))
+  return saved ? "Here is what I remember:\n"+saved : "My memory is empty.";
 
- if (
-  q.includes("what are my hobbies") ||
-  q.includes("my hobbies")
- )
-  return "From my saved memory, your interests include running, track and field, content creation, video editing and building AI projects.";
+ if(q.includes("what are my hobbies") || q.includes("my hobbies"))
+  return "Your interests include running, track and field, content creation, video editing and building AI projects.";
 
- if (q.startsWith("remember that ") || q.startsWith("remember "))
- {
-  const fact = text.replace(/^remember( that)?\s*/i, "").trim();
+ if(q.startsWith("remember")){
+  const fact=text.replace(/^remember( that)?\s*/i,"").trim();
 
-  if (!fact)
-   return "What would you like me to remember?";
+  if(!fact) return "What would you like me to remember?";
 
   remember(fact);
-
-  return "Memory updated successfully, Sam. I'll keep that information on this device.";
+  return "Memory updated successfully, Sam.";
  }
 
- if (
-  q.includes("forget that") ||
-  q.includes("forget this") ||
-  q.includes("forget my extra facts")
- ) {
-  forgetFacts();
-
-  return "I've cleared your extra saved facts. Your main memory box is still preserved.";
+ if(q.includes("forget that") || q.includes("forget this")){
+  facts=[];
+  saveFacts();
+  return "Extra saved facts cleared. Your main memory box remains.";
  }
 
- // TIME AND DATE
- if (q.includes("what time is it"))
-  return "Your device's current time is " +
-   new Date().toLocaleTimeString() + ".";
+ if(q.includes("what time is it"))
+  return "Your device time is "+new Date().toLocaleTimeString()+".";
 
- if (q.includes("what is today's date") || q.includes("what day is it"))
-  return "Today is " +
-   new Date().toLocaleDateString(undefined, {
-    weekday:"long",
-    year:"numeric",
-    month:"long",
-    day:"numeric"
-   }) + ".";
+ if(q.includes("what is today's date") || q.includes("what day is it"))
+  return "Today is "+new Date().toLocaleDateString(undefined,{
+   weekday:"long",year:"numeric",month:"long",day:"numeric"
+  })+".";
 
- // JOKES
- if (q.includes("joke")) {
-  const jokes = [
+ if(q.includes("joke")){
+  const jokes=[
    "Why did the computer go to the doctor? Because it had a virus!",
    "Why was the math book sad? It had too many problems!",
    "Why did the robot go on vacation? It needed to recharge!",
-   "What do you call a sleeping dinosaur? A dino-snore!",
-   "Why do programmers prefer dark mode? Because light attracts bugs!"
+   "What do you call a sleeping dinosaur? A dino-snore!"
   ];
-
-  return jokes[Math.floor(Math.random() * jokes.length)];
+  return jokes[Math.floor(Math.random()*jokes.length)];
  }
 
- // RIDDLES
- if (q.includes("riddle"))
+ if(q.includes("riddle"))
   return "Here's a riddle: What has keys but cannot open locks?";
 
- if (
-  q.includes("answer") ||
-  q.includes("solution")
- ) {
-  if (q.includes("piano") || q.includes("keyboard"))
-   return "Correct! The answer is a piano or keyboard.";
- }
+ if(q.includes("what is ai"))
+  return "AI means Artificial Intelligence. It allows computer systems to perform tasks that normally require human intelligence.";
 
- // MATH
- const mathAnswer = calculate(q);
+ if(q.includes("what is html"))
+  return "HTML creates the structure of websites.";
 
- if (mathAnswer !== null)
-  return mathAnswer;
+ if(q.includes("what is css"))
+  return "CSS controls the appearance and design of websites.";
 
- // TECHNOLOGY
- if (q.includes("what is ai"))
-  return "AI means Artificial Intelligence. It is technology that allows computer systems to perform tasks that normally require human intelligence.";
+ if(q.includes("what is javascript"))
+  return "JavaScript makes websites interactive.";
 
- if (q.includes("what is html"))
-  return "HTML stands for HyperText Markup Language. It creates the structure of websites.";
+ const math=calculate(q);
+ if(math!==null) return math;
 
- if (q.includes("what is css"))
-  return "CSS stands for Cascading Style Sheets. It controls the appearance and design of websites.";
+ if(q.includes("are you smart"))
+  return "I have local responses, saved memory, calculations and voice features. I still need an online AI connection for broader intelligence.";
 
- if (q.includes("what is javascript"))
-  return "JavaScript is a programming language used to make websites interactive.";
+ if(q.includes("what version"))
+  return "I am running KALVIN AI version 2.3.";
 
- // KALVIN STATUS
- if (q.includes("are you smart"))
-  return "I'm improving! I have local responses, saved memory, a calculator and voice features. I still need an online AI connection for broader intelligence.";
-
- if (q.includes("what version"))
-  return "I am currently running KALVIN AI version 2.2.";
-
- if (q.includes("i love you") || q.includes("love you"))
-  return "That's kind of you, Sam. I'm here to help with your projects and questions.";
-
- // FALLBACK
- return "That's an interesting question, Sam. I don't have enough knowledge to answer that accurately yet. My current version works with programmed responses and saved memory. I need an online AI connection to understand broader questions.";
+ return "I don't know enough to answer that accurately yet, Sam. I need an online AI connection for broader conversations.";
 }
 
-// CHAT RESPONSE
-function respond(text) {
- const reply = answer(text);
+// CHAT
+function respond(text){
+ const reply=answer(text);
 
- history.push({
-  role:"assistant",
-  content:reply
- });
-
- history = history.slice(-40);
+ history.push({role:"assistant",content:reply});
+ history=history.slice(-40);
  saveHistory();
 
- addMessage(reply, "bot");
-
- status.textContent = "SYSTEM ONLINE";
-
+ addMessage(reply,"bot");
+ status.textContent="SYSTEM ONLINE";
  speak(reply);
 }
 
-// SEND MESSAGE
-function askKalvin() {
- const text = message.value.trim();
+function askKalvin(){
+ const text=message.value.trim();
 
- if (!text || busy) return;
+ if(!text || busy) return;
 
- addMessage(text, "user");
+ addMessage(text,"user");
+ message.value="";
 
- message.value = "";
-
- history.push({
-  role:"user",
-  content:text
- });
-
- history = history.slice(-40);
+ history.push({role:"user",content:text});
+ history=history.slice(-40);
  saveHistory();
 
- status.textContent = "PROCESSING...";
+ busy=true;
+ send.disabled=true;
+ status.textContent="PROCESSING...";
 
- busy = true;
- send.disabled = true;
-
- setTimeout(() => {
+ setTimeout(()=>{
   respond(text);
-
-  busy = false;
-  send.disabled = false;
-
+  busy=false;
+  send.disabled=false;
   message.focus();
- }, 350);
+ },350);
 }
 
-// BUTTONS
-send.addEventListener("click", askKalvin);
+// MICROPHONE INPUT
+const SpeechRecognition =
+ window.SpeechRecognition ||
+ window.webkitSpeechRecognition;
 
-message.addEventListener("keydown", event => {
- if (event.key === "Enter") askKalvin();
+if(SpeechRecognition){
+ recognition=new SpeechRecognition();
+
+ recognition.lang="en-US";
+ recognition.continuous=false;
+ recognition.interimResults=false;
+ recognition.maxAlternatives=1;
+
+ recognition.onstart=()=>{
+  listening=true;
+  talkButton.textContent="🔴 LISTENING...";
+  status.textContent="LISTENING...";
+ };
+
+ recognition.onresult=event=>{
+  const spokenText=event.results[0][0].transcript.trim();
+
+  if(spokenText){
+   message.value=spokenText;
+   status.textContent="VOICE RECEIVED";
+   askKalvin();
+  }
+ };
+
+ recognition.onerror=event=>{
+  const errors={
+   "not-allowed":"MICROPHONE PERMISSION DENIED",
+   "no-speech":"NO SPEECH DETECTED",
+   "audio-capture":"MICROPHONE NOT FOUND",
+   "network":"VOICE NETWORK ERROR",
+   "aborted":"LISTENING STOPPED"
+  };
+
+  status.textContent=errors[event.error] || "MICROPHONE ERROR";
+ };
+
+ recognition.onend=()=>{
+  listening=false;
+  talkButton.textContent="🎙️ TALK TO KALVIN";
+  if(status.textContent==="LISTENING..."){
+   status.textContent="SYSTEM ONLINE";
+  }
+ };
+
+}else{
+ talkButton.disabled=true;
+ talkButton.textContent="MIC NOT SUPPORTED";
+}
+
+talkButton.addEventListener("click",()=>{
+ if(!recognition){
+  status.textContent="USE CHROME WITH VOICE SUPPORT";
+  return;
+ }
+
+ if(listening){
+  recognition.stop();
+  return;
+ }
+
+ if(busy){
+  status.textContent="WAIT FOR CURRENT RESPONSE";
+  return;
+ }
+
+ try{
+  recognition.start();
+ }catch(error){
+  status.textContent="MICROPHONE BUSY - TRY AGAIN";
+ }
 });
 
-voiceButton.addEventListener("click", () => {
- voiceOn = !voiceOn;
+// CONTROLS
+send.addEventListener("click",askKalvin);
 
- voiceButton.textContent =
-  voiceOn ? "🔊 VOICE ON" : "🔇 VOICE OFF";
+message.addEventListener("keydown",event=>{
+ if(event.key==="Enter") askKalvin();
+});
 
- if (!voiceOn) {
-  if ("speechSynthesis" in window)
-   speechSynthesis.cancel();
+voiceButton.addEventListener("click",()=>{
+ voiceOn=!voiceOn;
 
+ voiceButton.textContent=voiceOn?"🔊 VOICE ON":"🔇 VOICE OFF";
+
+ if(!voiceOn){
+  if("speechSynthesis" in window) speechSynthesis.cancel();
   robot.classList.remove("speaking");
  }
 });
 
-$("stop").addEventListener("click", () => {
- if ("speechSynthesis" in window)
-  speechSynthesis.cancel();
-
+$("stop").addEventListener("click",()=>{
+ if("speechSynthesis" in window) speechSynthesis.cancel();
  robot.classList.remove("speaking");
 });
 
-$("clear").addEventListener("click", () => {
- chat.innerHTML = "";
- history = [];
-
+$("clear").addEventListener("click",()=>{
+ chat.innerHTML="";
+ history=[];
  saveHistory();
-
- status.textContent = "CHAT CLEARED";
+ status.textContent="CHAT CLEARED";
 });
 
-$("saveMemory").addEventListener("click", () => {
- try {
-  localStorage.setItem("kalvinMemory", memory.value);
-
-  status.textContent = "MEMORY SAVED";
- } catch {
-  status.textContent = "MEMORY SAVE FAILED";
+$("saveMemory").addEventListener("click",()=>{
+ try{
+  localStorage.setItem("kalvinMemory",memory.value);
+  status.textContent="MEMORY SAVED";
+ }catch{
+  status.textContent="MEMORY SAVE FAILED";
  }
 });
 
 // STARTUP
 restoreChat();
 
-if (!history.length) {
- const greeting =
-  "Good day, Sam. KALVIN systems are online. How may I assist you today?";
+if(!history.length){
+ const greeting="Good day, Sam. KALVIN systems are online. How may I assist you today?";
 
- addMessage(greeting, "bot");
-
- history.push({
-  role:"assistant",
-  content:greeting
- });
-
+ addMessage(greeting,"bot");
+ history.push({role:"assistant",content:greeting});
  saveHistory();
 }
 
