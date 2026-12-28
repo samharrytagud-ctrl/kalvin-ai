@@ -4,299 +4,197 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KALVIN AI 2.7</title>
+<title>KALVIN AI 2.8</title>
 
 <style>
 *{box-sizing:border-box}
 
 body{
- margin:0;
- min-height:100vh;
+ margin:0;min-height:100vh;
  background:#050b16 url("./robot-red-room.jpg") center/cover no-repeat fixed;
- color:#eaf7ff;
- font-family:Arial,sans-serif;
- display:flex;
- justify-content:center;
- align-items:center;
- padding:18px;
+ color:#eaf7ff;font-family:Arial,sans-serif;
+ display:flex;justify-content:center;align-items:center;padding:18px
 }
-
 .app{
- width:100%;
- max-width:720px;
+ width:100%;max-width:720px;
  background:rgba(5,13,27,.94);
- border:1px solid #36d9ff;
- border-radius:20px;
- padding:20px;
- box-shadow:0 0 28px #00bfff55;
+ border:1px solid #36d9ff;border-radius:20px;
+ padding:20px;box-shadow:0 0 28px #00bfff55
 }
-
-header{
- display:flex;
- align-items:center;
- gap:12px;
- border-bottom:1px solid #24516a;
- padding-bottom:14px
-}
-
+header{display:flex;align-items:center;gap:12px;border-bottom:1px solid #24516a;padding-bottom:14px}
 .logo{
  width:45px;height:45px;border-radius:50%;
- display:grid;place-items:center;
- background:#102c42;color:#36d9ff;
- border:2px solid #36d9ff;
- font-size:24px;font-weight:bold;
+ display:grid;place-items:center;background:#102c42;color:#36d9ff;
+ border:2px solid #36d9ff;font-size:24px;font-weight:bold
 }
-
 h1{margin:0;color:#36d9ff;letter-spacing:3px}
 .small{color:#9bb8ca;font-size:12px;margin-top:5px}
-
 .robot{
- margin:22px auto;
- width:150px;height:120px;
- border:3px solid #36d9ff;
- border-radius:28px;
+ margin:22px auto;width:150px;height:120px;
+ border:3px solid #36d9ff;border-radius:28px;
  background:linear-gradient(145deg,#172c42,#050b16);
- display:flex;flex-direction:column;
- align-items:center;justify-content:center;
- gap:18px;
- box-shadow:0 0 22px #36d9ff55;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:18px;box-shadow:0 0 22px #36d9ff55
 }
-
 .eyes{display:flex;gap:35px}
-.eye{
- width:17px;height:17px;border-radius:50%;
- background:#36d9ff;
- box-shadow:0 0 15px #36d9ff
-}
-
-.mouth{
- width:45px;height:7px;
- border-radius:10px;
- background:#36d9ff;
- transition:.12s
-}
-
-.robot.speaking .mouth{
- height:25px;
- border-radius:8px;
- animation:talk .22s infinite alternate
-}
-
-@keyframes talk{
- from{height:5px}
- to{height:27px}
-}
-
-.status{
- text-align:center;
- color:#36d9ff;
- font-size:13px
-}
-
+.eye{width:17px;height:17px;border-radius:50%;background:#36d9ff;box-shadow:0 0 15px #36d9ff}
+.mouth{width:45px;height:7px;border-radius:10px;background:#36d9ff;transition:.12s}
+.robot.speaking .mouth{height:25px;border-radius:8px;animation:talk .22s infinite alternate}
+@keyframes talk{from{height:5px}to{height:27px}}
+.status{text-align:center;color:#36d9ff;font-size:13px}
 .chat{
- height:260px;
- overflow-y:auto;
- background:#081522;
- border:1px solid #24516a;
- border-radius:12px;
- padding:12px;
- margin:15px 0
+ height:260px;overflow-y:auto;background:#081522;
+ border:1px solid #24516a;border-radius:12px;padding:12px;margin:15px 0
 }
-
-.msg{
- padding:10px 12px;
- border-radius:10px;
- margin:8px 0;
- line-height:1.45;
- white-space:pre-wrap;
- overflow-wrap:anywhere
-}
-
+.msg{padding:10px 12px;border-radius:10px;margin:8px 0;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
 .bot{background:#102b40;color:#eaf7ff}
 .user{background:#16465a;text-align:right}
-
 input{
- width:100%;
- padding:14px;
- border-radius:10px;
- border:1px solid #36d9ff;
- background:#07111f;
- color:white;
- font-size:15px;
- outline:none
+ width:100%;padding:14px;border-radius:10px;
+ border:1px solid #36d9ff;background:#07111f;color:white;
+ font-size:15px;outline:none;margin-top:8px
 }
-
-.buttons{
- display:flex;
- flex-wrap:wrap;
- gap:8px;
- margin-top:10px
-}
-
+.buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 button{
- flex:1;
- min-width:105px;
- padding:12px 10px;
- border:1px solid #36d9ff;
- border-radius:9px;
- background:#102b40;
- color:#36d9ff;
- font-weight:bold;
- cursor:pointer
+ flex:1;min-width:105px;padding:12px 10px;
+ border:1px solid #36d9ff;border-radius:9px;
+ background:#102b40;color:#36d9ff;font-weight:bold;cursor:pointer
 }
-
 button:hover{background:#17435a}
-
-footer{
- text-align:center;
- color:#7895a8;
- font-size:11px;
- margin-top:15px
+.cameraBox{
+ margin-top:18px;padding:12px;
+ border:1px solid #24516a;border-radius:12px;background:#081522
 }
+.cameraBox h3{color:#36d9ff;margin:0 0 10px}
+video,canvas{
+ width:100%;max-height:300px;object-fit:contain;
+ background:#02060b;border-radius:9px
+}
+.cameraStatus{font-size:12px;color:#9bb8ca;margin-top:8px}
+footer{text-align:center;color:#7895a8;font-size:11px;margin-top:15px}
 </style>
 </head>
 
 <body>
 <div class="app">
-
 <header>
  <div class="logo">K</div>
  <div>
   <h1>KALVIN</h1>
-  <div class="small">PERSONAL AI MENTOR • VERSION 2.7</div>
+  <div class="small">PERSONAL AI MENTOR • VERSION 2.8</div>
  </div>
 </header>
 
 <div class="robot" id="robot">
- <div class="eyes">
-  <div class="eye"></div>
-  <div class="eye"></div>
- </div>
+ <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
  <div class="mouth"></div>
 </div>
 
 <div class="status" id="status">SYSTEM ONLINE</div>
-
 <div class="chat" id="chat"></div>
 
-<input id="userInput"
- placeholder="Talk to KALVIN..."
- autocomplete="off">
+<input id="userInput" placeholder="Talk to KALVIN..." autocomplete="off">
 
 <div class="buttons">
  <button onclick="sendMessage()">SEND</button>
  <button onclick="startListening()">TALK</button>
- <button onclick="speakLast()">VOICE ON</button>
  <button onclick="dailyMentor()">MENTOR</button>
  <button onclick="clearChat()">CLEAR CHAT</button>
 </div>
 
-<footer>KALVIN AI 2.7 • PERSONAL MENTOR</footer>
+<div class="cameraBox">
+ <h3> KALVIN CAMERA</h3>
+ <video id="camera" autoplay playsinline muted></video>
+ <canvas id="cameraCanvas" hidden></canvas>
+
+ <div class="buttons">
+  <button onclick="openCamera()">OPEN CAMERA</button>
+  <button onclick="capturePhoto()">CAPTURE</button>
+  <button onclick="closeCamera()">CLOSE CAMERA</button>
+ </div>
+
+ <div class="cameraStatus" id="cameraStatus">
+ Camera is closed. Photos are not uploaded or saved.
+ </div>
+
+ <input id="objectName" placeholder="What object or equipment is this?">
+ <input id="objectQuestion" placeholder="What do you want to know about it?">
+
+ <div class="buttons">
+  <button onclick="analyzeEquipment()">ASK KALVIN</button>
+ </div>
+</div>
+
+<footer>KALVIN AI 2.8 • PERSONAL MENTOR</footer>
 </div>
 
 <script>
-const MASTER = "Master Sam";
+const MASTER="Master Sam";
+const chat=document.getElementById("chat");
+const input=document.getElementById("userInput");
+const statusText=document.getElementById("status");
+const robot=document.getElementById("robot");
 
-const chat = document.getElementById("chat");
-const input = document.getElementById("userInput");
-const statusText = document.getElementById("status");
-const robot = document.getElementById("robot");
-
-let lastReply = "";
-let availableVoices = [];
-let selectedVoice = null;
-let greeted = false;
-let memories = [];
+let lastReply="";
+let availableVoices=[];
+let selectedVoice=null;
+let greeted=false;
+let memories=[];
 
 try{
- const saved = JSON.parse(localStorage.getItem("kalvinMemories") || "[]");
- memories = Array.isArray(saved) ? saved : [];
-}catch(error){
- memories = [];
-}
+ const saved=JSON.parse(localStorage.getItem("kalvinMemories")||"[]");
+ memories=Array.isArray(saved)?saved:[];
+}catch(e){memories=[]}
 
-// VOICE SYSTEM
+// VOICE
 
 function loadVoices(){
- if(!("speechSynthesis" in window)) return;
-
- availableVoices = speechSynthesis.getVoices();
- if(!availableVoices.length) return;
-
- const maleNames = [
-  "david","mark","daniel","james","guy",
-  "ryan","alex","fred","thomas","aaron"
- ];
-
- const englishVoices = availableVoices.filter(v =>
-  v.lang.toLowerCase().startsWith("en")
- );
-
- selectedVoice =
-  englishVoices.find(v =>
-   maleNames.some(name => v.name.toLowerCase().includes(name))
-  ) ||
-  englishVoices.find(v =>
-   !/female|zira|samantha|victoria|karen|susan|ava/i.test(v.name)
-  ) ||
-  englishVoices[0] ||
-  availableVoices[0];
+ if(!("speechSynthesis" in window))return;
+ availableVoices=speechSynthesis.getVoices();
+ const names=["david","mark","daniel","james","guy","ryan","alex","fred","thomas"];
+ const english=availableVoices.filter(v=>v.lang.toLowerCase().startsWith("en"));
+ selectedVoice=english.find(v=>names.some(n=>v.name.toLowerCase().includes(n)))
+ ||english[0]||availableVoices[0]||null;
 }
-
 if("speechSynthesis" in window){
  loadVoices();
- speechSynthesis.onvoiceschanged = loadVoices;
+ speechSynthesis.onvoiceschanged=loadVoices;
 }
 
 function speak(text){
- if(!("speechSynthesis" in window)) return;
-
+ if(!("speechSynthesis" in window))return;
  speechSynthesis.cancel();
-
- const speech = new SpeechSynthesisUtterance(text);
+ const speech=new SpeechSynthesisUtterance(text);
  loadVoices();
-
- if(selectedVoice){
-  speech.voice = selectedVoice;
-  speech.lang = selectedVoice.lang;
- }else{
-  speech.lang = "en-US";
- }
-
- speech.rate = 0.88;
- speech.pitch = 0.72;
- speech.volume = 1;
-
- speech.onstart = ()=>{
+ if(selectedVoice){speech.voice=selectedVoice;speech.lang=selectedVoice.lang;}
+ else speech.lang="en-US";
+ speech.rate=.88;speech.pitch=.72;speech.volume=1;
+ speech.onstart=()=>{
   robot.classList.add("speaking");
-  statusText.textContent = "KALVIN IS SPEAKING...";
+  statusText.textContent="KALVIN IS SPEAKING...";
  };
-
- speech.onend = ()=>{
+ speech.onend=()=>{
   robot.classList.remove("speaking");
-  statusText.textContent = "SYSTEM ONLINE";
+  statusText.textContent="SYSTEM ONLINE";
  };
-
- speech.onerror = ()=>{
+ speech.onerror=()=>{
   robot.classList.remove("speaking");
-  statusText.textContent = "SYSTEM ONLINE";
+  statusText.textContent="SYSTEM ONLINE";
  };
-
  speechSynthesis.speak(speech);
 }
 
 // CHAT
 
 function addMessage(text,who){
- const div = document.createElement("div");
- div.className = "msg " + who;
- div.textContent = text;
+ const div=document.createElement("div");
+ div.className="msg "+who;
+ div.textContent=text;
  chat.appendChild(div);
- chat.scrollTop = chat.scrollHeight;
+ chat.scrollTop=chat.scrollHeight;
 }
-
 function reply(text){
- lastReply = text;
+ lastReply=text;
  addMessage(text,"bot");
  speak(text);
 }
@@ -305,252 +203,99 @@ function reply(text){
 
 function saveMemory(message){
  memories.push(message);
-
- if(memories.length > 100){
-  memories = memories.slice(-100);
- }
-
+ if(memories.length>100)memories=memories.slice(-100);
  localStorage.setItem("kalvinMemories",JSON.stringify(memories));
 }
 
 // MENTOR LESSONS
 
-const lessons = [
- {
-  title:"Integrity",
-  text:"Integrity means doing what is right even when nobody is watching. Be honest, keep your promises, and admit your mistakes."
- },
- {
-  title:"Discipline",
-  text:"Discipline means following through on your responsibilities even when motivation is low. Start with one small task and finish it."
- },
- {
-  title:"Respect",
-  text:"Treat people with dignity. Listen without interrupting, speak politely, and remember that every person deserves respect."
- },
- {
-  title:"Responsibility",
-  text:"Take responsibility for your decisions. Do not blame others for every mistake. Learn from what happened and improve."
- },
- {
-  title:"Humility",
-  text:"Humility means knowing you still have things to learn. Accept correction without becoming defensive, and recognize the contributions of others."
- },
- {
-  title:"Leadership",
-  text:"Good leadership is service, not control. Set a good example, listen to people, and help your team succeed."
- },
- {
-  title:"Patience",
-  text:"Not every problem needs an immediate reaction. Pause, think carefully, and choose a respectful response."
- },
- {
-  title:"Kindness",
-  text:"Kindness is strength expressed through helpful actions. Be considerate, especially when someone cannot offer you anything in return."
- },
- {
-  title:"Courage",
-  text:"Courage means doing the right thing even when it is uncomfortable. Ask for help when needed and stand up against unfairness safely."
- },
- {
-  title:"Consistency",
-  text:"Small positive actions repeated regularly build useful habits. Choose one responsibility and practise it every day."
- }
+const lessons=[
+ {title:"Integrity",text:"Integrity means doing what is right even when nobody is watching. Be honest, keep your promises, and admit your mistakes."},
+ {title:"Discipline",text:"Discipline means following through on your responsibilities even when motivation is low. Start with one small task and finish it."},
+ {title:"Respect",text:"Treat people with dignity. Listen without interrupting, speak politely, and remember that every person deserves respect."},
+ {title:"Responsibility",text:"Take responsibility for your decisions. Learn from mistakes and improve."},
+ {title:"Humility",text:"Humility means knowing you still have things to learn. Accept correction and recognize the contributions of others."},
+ {title:"Leadership",text:"Good leadership is service, not control. Set a good example, listen to people, and help your team succeed."},
+ {title:"Patience",text:"Pause, think carefully, and choose a respectful response."},
+ {title:"Kindness",text:"Kindness is strength expressed through helpful actions."},
+ {title:"Courage",text:"Courage means doing the right thing even when it is uncomfortable. Ask for help when needed."},
+ {title:"Consistency",text:"Small positive actions repeated regularly build useful habits."}
 ];
 
 function dailyLesson(){
- const day = new Date().getDay();
- const lesson = lessons[day % lessons.length];
-
- return "Today's character lesson: " + lesson.title +
- ". " + lesson.text +
+ const lesson=lessons[new Date().getDay()%lessons.length];
+ return "Today's character lesson: "+lesson.title+". "+lesson.text+
  "\n\nYour challenge: Think of one way to practise this today.";
 }
-
-function dailyMentor(){
- reply(dailyLesson());
-}
+function dailyMentor(){reply(dailyLesson());}
 
 // BIBLE KNOWLEDGE
 
-const bibleAnswers = [
- {
-  keys:["who is god","what is god"],
-  answer:"Christians believe God is the Creator. Genesis 1:1 describes the creation of the heavens and earth."
- },
- {
-  keys:["who is jesus","who is jesus christ"],
-  answer:"Jesus Christ is central to Christianity. Christians believe He is the Son of God and Savior. Read John 3:16."
- },
- {
-  keys:["holy spirit"],
-  answer:"Christians believe the Holy Spirit guides and helps believers. Read John 14:26."
- },
- {
-  keys:["what is the bible"],
-  answer:"The Bible is a collection of sacred books containing teachings, history, poetry, and accounts of faith."
- },
- {
-  keys:["how to pray","what is prayer"],
-  answer:"Prayer is communicating with God. Jesus taught about prayer in Matthew 6:5–13."
- },
- {
-  keys:["what is sin"],
-  answer:"In the Bible, sin means going against God's will. Read Romans 3:23."
- },
- {
-  keys:["ten commandments"],
-  answer:"The Ten Commandments are teachings given to Moses in Exodus 20."
- },
- {
-  keys:["who is moses"],
-  answer:"Moses is a major biblical figure who led the Israelites out of Egypt. Read Exodus."
- },
- {
-  keys:["who is david"],
-  answer:"David was a king of Israel, known for facing Goliath and for the Psalms."
- },
- {
-  keys:["resurrection","did jesus rise"],
-  answer:"The New Testament teaches that Jesus rose from the dead. Read Matthew 28 and John 20."
- }
+const bibleAnswers=[
+ {keys:["who is god","what is god"],answer:"Christians believe God is the Creator. Genesis 1:1 describes the creation of the heavens and earth."},
+ {keys:["who is jesus","who is jesus christ"],answer:"Jesus Christ is central to Christianity. Christians believe He is the Son of God and Savior. Read John 3:16."},
+ {keys:["holy spirit"],answer:"Christians believe the Holy Spirit guides and helps believers. Read John 14:26."},
+ {keys:["what is the bible"],answer:"The Bible is a collection of sacred books containing teachings, history, poetry, and accounts of faith."},
+ {keys:["how to pray","what is prayer"],answer:"Prayer is communicating with God. Jesus taught about prayer in Matthew 6:5–13."},
+ {keys:["what is sin"],answer:"In the Bible, sin means going against God's will. Read Romans 3:23."},
+ {keys:["ten commandments"],answer:"The Ten Commandments are teachings given to Moses in Exodus 20."},
+ {keys:["who is moses"],answer:"Moses is a major biblical figure who led the Israelites out of Egypt. Read Exodus."},
+ {keys:["who is david"],answer:"David was a king of Israel, known for facing Goliath and for the Psalms."},
+ {keys:["resurrection","did jesus rise"],answer:"The New Testament teaches that Jesus rose from the dead. Read Matthew 28 and John 20."}
 ];
 
 // SPEAKING COACH
 
 function speakingCoach(q){
-
- if(q.includes("how are you")){
-  return "A natural response is: I am doing well, thank you. How about you? Try saying it clearly and naturally.";
- }
-
- if(q.includes("what do you mean")){
-  return "A polite way to ask is: Could you explain what you mean? This sounds clear and respectful.";
- }
-
- if(q.includes("i dont understand") || q.includes("i do not understand")){
-  return "You can say: I am sorry, but I do not quite understand. Could you explain it again, please?";
- }
-
- if(q.includes("thank you")){
-  return "You can respond with: You're very welcome. It was my pleasure to help.";
- }
-
- if(q.includes("introduce myself")){
-  return "You can say: Good day. My name is Sam. It is a pleasure to meet you. I enjoy learning new things and improving my skills.";
- }
-
- if(q.includes("how to disagree")){
-  return "Try saying: I understand your point, but I have a slightly different perspective. May I share my thoughts?";
- }
-
- if(q.includes("how to apologize")){
-  return "You can say: I sincerely apologize for my mistake. I understand what I did wrong, and I will do my best to improve.";
- }
-
- if(q.includes("teach me english") || q.includes("english lesson")){
-  return "English lesson: use complete sentences. Instead of saying 'I no understand', say 'I do not understand.' Your turn: make a sentence using the word 'responsibility'.";
- }
-
- if(q.includes("teach me tagalog") || q.includes("tagalog lesson")){
-  return "Let's practise Filipino. Use respectful expressions such as 'po' and 'opo' when appropriate. Example: 'Opo, naiintindihan ko po.'";
- }
-
- if(q.includes("speak professionally") || q.includes("talk professionally")){
-  return "Professional communication means being clear, polite, and direct. Avoid unnecessary slang in formal situations. Think before speaking.";
- }
-
- if(q.includes("practice conversation") || q.includes("let's practice")){
-  return "Let's practise. Imagine you are meeting a teacher for the first time. How would you introduce yourself? Answer me in English.";
- }
-
- if(q.includes("correct my grammar") || q.includes("check my grammar")){
-  return "Send me a sentence. I will show you a corrected version and explain the grammar in simple words.";
- }
-
+ if(q.includes("how are you"))return "A natural response is: I am doing well, thank you. How about you?";
+ if(q.includes("what do you mean"))return "A polite way to ask is: Could you explain what you mean?";
+ if(q.includes("i dont understand")||q.includes("i do not understand"))return "You can say: I am sorry, but I do not quite understand. Could you explain it again, please?";
+ if(q.includes("thank you"))return "You can respond with: You're very welcome. It was my pleasure to help.";
+ if(q.includes("introduce myself"))return "You can say: Good day. My name is Sam. It is a pleasure to meet you. I enjoy learning new things and improving my skills.";
+ if(q.includes("how to disagree"))return "Try saying: I understand your point, but I have a slightly different perspective. May I share my thoughts?";
+ if(q.includes("how to apologize"))return "You can say: I sincerely apologize for my mistake. I understand what I did wrong, and I will do my best to improve.";
+ if(q.includes("teach me english")||q.includes("english lesson"))return "English lesson: use complete sentences. Instead of saying 'I no understand', say 'I do not understand.' Make a sentence using 'responsibility'.";
+ if(q.includes("teach me tagalog")||q.includes("tagalog lesson"))return "Let's practise Filipino. Use respectful expressions such as 'po' and 'opo' when appropriate. Example: 'Opo, naiintindihan ko po.'";
+ if(q.includes("speak professionally")||q.includes("talk professionally"))return "Professional communication means being clear, polite, and direct. Avoid unnecessary slang in formal situations.";
+ if(q.includes("practice conversation")||q.includes("let's practice"))return "Let's practise. Imagine you are meeting a teacher for the first time. How would you introduce yourself?";
+ if(q.includes("correct my grammar")||q.includes("check my grammar"))return "Send me a sentence. I will show you a corrected version and explain the grammar in simple words.";
  return null;
 }
 
 // MENTOR ANSWERS
 
 function mentorCoach(q){
-
- if(q.includes("valuable man") || q.includes("good man") || q.includes("become a man")){
-  return "A valuable man is not defined by money, popularity, or power. Build your character through honesty, respect, responsibility, humility, kindness, courage, and self-discipline. Treat people well and keep learning. Your challenge: choose one responsibility today and complete it properly.";
- }
-
- if(q.includes("discipline")){
-  return "Discipline is keeping your commitments. Start small: make a realistic plan, complete one important task, and review what you learned. Consistency matters more than trying to be perfect.";
- }
-
- if(q.includes("leadership")){
-  return "Leadership begins with leading yourself. Be dependable, listen to others, admit mistakes, and help people without trying to control them.";
- }
-
- if(q.includes("respect")){
-  return "Respect means treating others with dignity, even when you disagree. Listen carefully, use polite words, respect boundaries, and accept that other people may have different opinions.";
- }
-
- if(q.includes("confidence")){
-  return "Real confidence grows through preparation and practice. Speak clearly, accept mistakes as learning opportunities, and stay humble. You do not need to put others down to feel confident.";
- }
-
- if(q.includes("humility")){
-  return "Humility means recognizing your strengths without thinking you are above others. Be willing to learn, accept advice, and give credit where it is due.";
- }
-
- if(q.includes("responsibility")){
-  return "Responsibility means doing your part and being honest about your actions. Start by taking care of your schoolwork, belongings, commitments, and promises.";
- }
-
- if(q.includes("anger") || q.includes("control my emotions")){
-  return "Emotional maturity means recognizing your feelings and choosing how to respond. Take a pause, think about the consequences, and speak respectfully. Asking for help is also a sign of maturity.";
- }
-
- if(q.includes("daily challenge") || q.includes("give me a challenge")){
-  return "Today's challenge: complete one responsibility without being reminded, listen carefully to someone, and do one helpful thing without expecting a reward.";
- }
-
- if(q.includes("how to become successful")){
-  return "Build useful knowledge, practise valuable skills, manage your responsibilities, and treat people fairly. Success takes time. Focus on steady progress rather than comparing yourself with others.";
- }
-
- if(q.includes("manners") || q.includes("good manners")){
-  return "Good manners include greeting people politely, saying please and thank you, listening when others speak, respecting personal boundaries, and apologizing when you make a mistake.";
- }
-
+ if(q.includes("valuable man")||q.includes("good man")||q.includes("become a man"))return "A valuable person is not defined by money, popularity, or power. Build your character through honesty, respect, responsibility, humility, kindness, courage, and self-discipline.";
+ if(q.includes("discipline"))return "Discipline is keeping your commitments. Start small: make a realistic plan, complete one important task, and review what you learned.";
+ if(q.includes("leadership"))return "Leadership begins with leading yourself. Be dependable, listen to others, admit mistakes, and help people without trying to control them.";
+ if(q.includes("respect"))return "Respect means treating others with dignity, even when you disagree. Listen carefully and respect boundaries.";
+ if(q.includes("confidence"))return "Real confidence grows through preparation and practice. Accept mistakes as learning opportunities. You do not need to put others down to feel confident.";
+ if(q.includes("humility"))return "Humility means recognizing your strengths without thinking you are above others. Be willing to learn and accept advice.";
+ if(q.includes("responsibility"))return "Responsibility means doing your part and being honest about your actions. Take care of your schoolwork, belongings, commitments, and promises.";
+ if(q.includes("anger")||q.includes("control my emotions"))return "Emotional maturity means recognizing your feelings and choosing how to respond. Pause, think about the consequences, and speak respectfully.";
+ if(q.includes("daily challenge")||q.includes("give me a challenge"))return "Today's challenge: complete one responsibility without being reminded, listen carefully to someone, and do one helpful thing.";
+ if(q.includes("how to become successful"))return "Build useful knowledge, practise valuable skills, manage your responsibilities, and treat people fairly. Focus on steady progress.";
+ if(q.includes("manners")||q.includes("good manners"))return "Good manners include greeting people politely, saying please and thank you, listening, respecting boundaries, and apologizing when you make a mistake.";
  return null;
 }
 
-// MAIN ANSWER SYSTEM
+// ANSWER SYSTEM
 
 function getAnswer(message){
- const q = message.toLowerCase().trim();
+ const q=message.toLowerCase().trim();
 
- if(q.includes("what is your name") || q.includes("who are you")){
-  return "My name is KALVIN, Master Sam. I am your personal AI assistant, speaking coach, and character mentor.";
- }
+ if(q.includes("what is your name")||q.includes("who are you"))return "My name is KALVIN, Master Sam. I am your personal AI assistant, speaking coach, and character mentor.";
+ if(q.includes("who created you")||q.includes("who is your master"))return "I was created by Sam, Master Sam.";
+ if(q.includes("what is my name")||q.includes("who am i"))return "You are Sam, Master Sam. You are learning and developing your knowledge, communication, and character.";
+ if(q.includes("daily lesson")||q.includes("teach me today")||q.includes("character lesson"))return dailyLesson();
 
- if(q.includes("who created you") || q.includes("who is your master")){
-  return "I was created by Sam, Master Sam.";
- }
+ const mentor=mentorCoach(q);
+ if(mentor)return mentor;
+ const coaching=speakingCoach(q);
+ if(coaching)return coaching;
 
- if(q.includes("what is my name") || q.includes("who am i")){
-  return "You are Sam, Master Sam. You are learning and developing your knowledge, communication, and character.";
- }
-
- if(q.includes("daily lesson") || q.includes("teach me today") || q.includes("character lesson")){
-  return dailyLesson();
- }
-
- const mentor = mentorCoach(q);
- if(mentor) return mentor;
-
- const coaching = speakingCoach(q);
- if(coaching) return coaching;
-
- if(q.includes("bible verse") || q.includes("give me a verse") || q.includes("verse of the day")){
-  const verses = [
+ if(q.includes("bible verse")||q.includes("give me a verse")||q.includes("verse of the day")){
+  const verses=[
    "Proverbs 16:3 — Commit your work to the Lord.",
    "Proverbs 15:1 — A gentle answer turns away wrath.",
    "1 Corinthians 16:14 — Let everything you do be done in love.",
@@ -559,139 +304,155 @@ function getAnswer(message){
   ];
   return verses[Math.floor(Math.random()*verses.length)];
  }
-
  for(const item of bibleAnswers){
-  if(item.keys.some(key=>q.includes(key))){
-   return item.answer;
-  }
+  if(item.keys.some(key=>q.includes(key)))return item.answer;
  }
-
- if(q.startsWith("remember that ") || q.startsWith("remember ")){
+ if(q.startsWith("remember that ")||q.startsWith("remember ")){
   saveMemory(message);
   return "I saved that in my browser memory, Master Sam.";
  }
-
  if(q.includes("what do you remember")){
-  return memories.length
-   ? "Here is what I remember: " + memories.join("; ")
-   : "I do not have additional saved memories yet.";
+  return memories.length?"Here is what I remember: "+memories.join("; "):"I do not have additional saved memories yet.";
  }
-
- if(q === "hi" || q === "hello" || q === "hey"){
-  return "Hello, Master Sam. How is your day going? What would you like to learn today?";
- }
-
- if(q.includes("thank")){
-  return "You're welcome, Master Sam. Keep learning and improving.";
- }
-
- if(q.includes("time")){
-  return "The current time on your device is " + new Date().toLocaleTimeString() + ".";
- }
-
- if(q.includes("date") || q.includes("today")){
-  return "Today's date is " + new Date().toLocaleDateString() + ".";
- }
-
+ if(["hi","hello","hey"].includes(q))return "Hello, Master Sam. How is your day going? What would you like to learn today?";
+ if(q.includes("thank"))return "You're welcome, Master Sam. Keep learning and improving.";
+ if(q.includes("time"))return "The current time on your device is "+new Date().toLocaleTimeString()+".";
+ if(q.includes("date")||q.includes("today"))return "Today's date is "+new Date().toLocaleDateString()+".";
  return "I understand, Master Sam. Could you explain a little more? I want to understand your thoughts before giving you an answer.";
 }
 
-// SEND MESSAGE
+// SEND
 
 function sendMessage(){
- const message = input.value.trim();
- if(!message) return;
-
+ const message=input.value.trim();
+ if(!message)return;
  addMessage(message,"user");
- input.value = "";
+ input.value="";
  reply(getAnswer(message));
 }
 
 // MICROPHONE
 
 function startListening(){
- const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
- if(!Recognition){
-  reply("Voice recognition is not supported in this browser.");
-  return;
- }
-
- const recognition = new Recognition();
- recognition.lang = "en-US";
- recognition.interimResults = false;
-
- recognition.onstart = ()=>{
-  statusText.textContent = "LISTENING...";
- };
-
- recognition.onresult = event=>{
-  input.value = event.results[0][0].transcript;
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Recognition){reply("Voice recognition is not supported in this browser.");return;}
+ const recognition=new Recognition();
+ recognition.lang="en-US";
+ recognition.interimResults=false;
+ recognition.onstart=()=>statusText.textContent="LISTENING...";
+ recognition.onresult=event=>{
+  input.value=event.results[0][0].transcript;
   sendMessage();
  };
-
- recognition.onerror = ()=>{
-  statusText.textContent = "MICROPHONE ERROR";
+ recognition.onerror=()=>statusText.textContent="MICROPHONE ERROR";
+ recognition.onend=()=>{
+  if(statusText.textContent==="LISTENING...")statusText.textContent="SYSTEM ONLINE";
  };
-
- recognition.onend = ()=>{
-  if(statusText.textContent === "LISTENING..."){
-   statusText.textContent = "SYSTEM ONLINE";
-  }
- };
-
  recognition.start();
 }
 
-// VOICE BUTTON
+// CAMERA - LOCAL ONLY
 
-function speakLast(){
- if(lastReply){
-  speak(lastReply);
- }else{
-  speak("Good day, Master Sam. KALVIN is ready.");
+let cameraStream=null;
+let capturedPhoto=null;
+
+async function openCamera(){
+ const video=document.getElementById("camera");
+ const cameraStatus=document.getElementById("cameraStatus");
+
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  cameraStatus.textContent="Camera needs a supported browser and a secure HTTPS page.";
+  return;
  }
+ try{
+  cameraStream=await navigator.mediaDevices.getUserMedia({
+   video:{facingMode:"environment"},audio:false
+  });
+  video.srcObject=cameraStream;
+  cameraStatus.textContent="Camera is active. Your video stays in this browser.";
+ }catch(error){
+  cameraStatus.textContent="Camera permission was denied or the camera is unavailable.";
+ }
+}
+
+function capturePhoto(){
+ const video=document.getElementById("camera");
+ const canvas=document.getElementById("cameraCanvas");
+ const cameraStatus=document.getElementById("cameraStatus");
+
+ if(!cameraStream||!video.videoWidth){
+  cameraStatus.textContent="Open the camera first.";
+  return;
+ }
+ canvas.width=video.videoWidth;
+ canvas.height=video.videoHeight;
+ const ctx=canvas.getContext("2d");
+ ctx.drawImage(video,0,0,canvas.width,canvas.height);
+
+ // Keep the captured frame in temporary page memory only.
+ capturedPhoto=true;
+ cameraStatus.textContent="Photo captured in temporary memory. It has not been uploaded or saved.";
+}
+
+function closeCamera(){
+ if(cameraStream){
+  cameraStream.getTracks().forEach(track=>track.stop());
+  cameraStream=null;
+ }
+ const video=document.getElementById("camera");
+ video.srcObject=null;
+ const canvas=document.getElementById("cameraCanvas");
+ const ctx=canvas.getContext("2d");
+ if(canvas.width&&canvas.height)ctx.clearRect(0,0,canvas.width,canvas.height);
+ canvas.width=0;canvas.height=0;
+ capturedPhoto=null;
+ document.getElementById("cameraStatus").textContent="Camera closed. Temporary photo cleared.";
+}
+
+function analyzeEquipment(){
+ const name=document.getElementById("objectName").value.trim();
+ const question=document.getElementById("objectQuestion").value.trim();
+
+ if(!capturedPhoto){
+  reply("Master Sam, please open the camera and capture a photo first.");
+  return;
+ }
+ if(!name){
+  reply("Master Sam, please type the equipment or object name. This version cannot automatically identify objects yet.");
+  return;
+ }
+ if(!question){
+  reply("What would you like to know about "+name+"? For example, what is it used for?");
+  return;
+ }
+
+ reply("Master Sam, you identified the object as "+name+". Your question is: "+question+". I can help explain its general purpose, but I cannot verify its actual effectiveness from a photo alone. We need reliable specifications and evidence. This camera version does not send your photo to an AI model.");
 }
 
 // CLEAR CHAT
 
 function clearChat(){
- if("speechSynthesis" in window){
-  speechSynthesis.cancel();
- }
-
+ if("speechSynthesis" in window)speechSynthesis.cancel();
  robot.classList.remove("speaking");
- statusText.textContent = "SYSTEM ONLINE";
- chat.innerHTML = "";
-
+ statusText.textContent="SYSTEM ONLINE";
+ chat.innerHTML="";
  addMessage("Chat cleared. KALVIN is ready, Master Sam.","bot");
 }
 
-// FIRST GREETING
+// GREETING
 
 function startKalvin(){
- if(greeted) return;
- greeted = true;
-
- const greeting =
-  "Good day, Master Sam. I am KALVIN. " +
-  "How are you today? I have a character lesson prepared for you. " +
-  "Let's improve your communication, knowledge, and character together.";
-
+ if(greeted)return;
+ greeted=true;
+ const greeting="Good day, Master Sam. I am KALVIN. How are you today? I have a character lesson prepared for you. Let's improve your communication, knowledge, and character together.";
  addMessage(greeting,"bot");
- lastReply = greeting;
- statusText.textContent = "READY TO LEARN";
+ lastReply=greeting;
+ statusText.textContent="READY TO LEARN";
 }
 
-// KEYBOARD
-
 input.addEventListener("keydown",event=>{
- if(event.key === "Enter"){
-  sendMessage();
- }
+ if(event.key==="Enter")sendMessage();
 });
-
-// START
 
 startKalvin();
 </script>
