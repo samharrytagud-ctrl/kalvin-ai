@@ -11,23 +11,63 @@ app.use(cors({
 
 app.use(express.json({ limit: "1mb" }));
 
+const ai = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY
+});
+
+const KALVIN_MEMORY = `
+ABOUT THE USER:
+- His name is Sam.
+- He is a student.
+- He enjoys running and track and field.
+- He is interested in content creation and video editing.
+- He enjoys technology and building AI projects.
+- He is developing KALVIN AI.
+- He prefers short, clear, understandable explanations.
+- He appreciates step-by-step technical guidance.
+
+ABOUT GWEN:
+- Her name is Gwen.
+- She is beautiful, smart, kind, and soft-hearted.
+- She loves doom-scrolling.
+
+INSTRUCTIONS:
+- Remember these details when relevant.
+- Treat Sam respectfully.
+- Never invent personal information.
+- Allow Sam to update or correct these details.
+`;
+
+const SYSTEM_PROMPT = `
+You are KALVIN, Sam's personal AI assistant.
+
+Personality:
+- Intelligent, professional, helpful, and respectful.
+- Speak naturally, not robotically.
+- Understand conversation context.
+- Explain difficult topics simply.
+- Answer questions accurately.
+- Never pretend to know something you don't.
+- Keep responses clear and concise.
+
+${KALVIN_MEMORY}
+`;
+
 app.get("/", (req, res) => {
-  res.send("KALVIN AI Backend is running!");
+  res.send("KALVIN AI is online!");
 });
 
 app.post("/api/chat", async (req, res) => {
   try {
-    const apiKey = process.env.GEMINI_API_KEY;
-
-    if (!apiKey) {
+    if (!process.env.GEMINI_API_KEY) {
       return res.status(500).json({
-        error: "Gemini API key is missing on the server."
+        error: "Gemini API key is missing."
       });
     }
 
     const { messages = [], memory = "" } = req.body;
 
-    if (!Array.isArray(messages) || messages.length === 0) {
+    if (!Array.isArray(messages) || !messages.length) {
       return res.status(400).json({
         error: "Please send a message."
       });
@@ -49,32 +89,18 @@ app.post("/api/chat", async (req, res) => {
 
     if (!conversation.length) {
       return res.status(400).json({
-        error: "No valid user message found."
+        error: "No valid message."
       });
     }
-
-    const ai = new GoogleGenAI({ apiKey });
 
     const response = await ai.models.generateContent({
       model: "gemini-2.5-flash",
       contents: conversation,
       config: {
-        systemInstruction: `
-You are KALVIN, a highly intelligent personal AI assistant.
-
-Personality:
-- Professional, intelligent and helpful.
-- Speak naturally and clearly.
-- Be friendly but respectful.
-- Understand context and follow conversations.
-- Give accurate answers.
-- Explain difficult topics simply.
-- Use provided conversation history and memory.
-- Never pretend to know something you don't.
-
-Saved user memory:
-${String(memory).slice(0, 5000)}
-`
+        systemInstruction:
+          SYSTEM_PROMPT +
+          "\n\nAdditional personal memory:\n" +
+          String(memory).slice(0, 5000)
       }
     });
 
@@ -86,7 +112,7 @@ ${String(memory).slice(0, 5000)}
     console.error("KALVIN ERROR:", error);
 
     res.status(500).json({
-      error: "KALVIN encountered an error. Check the server logs."
+      error: "KALVIN encountered an error."
     });
   }
 });
@@ -94,5 +120,5 @@ ${String(memory).slice(0, 5000)}
 const PORT = process.env.PORT || 10000;
 
 app.listen(PORT, "0.0.0.0", () => {
-  console.log(`KALVIN running on port ${PORT}`);
+  console.log("KALVIN is running on port " + PORT);
 });
