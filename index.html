@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KALVIN AI 2.8</title>
+<title>KALVIN AI 2.9</title>
 
 <style>
 *{box-sizing:border-box}
@@ -61,16 +61,26 @@ button{
  background:#102b40;color:#36d9ff;font-weight:bold;cursor:pointer
 }
 button:hover{background:#17435a}
-.cameraBox{
+.cameraBox,.alarmBox{
  margin-top:18px;padding:12px;
  border:1px solid #24516a;border-radius:12px;background:#081522
 }
-.cameraBox h3{color:#36d9ff;margin:0 0 10px}
+.cameraBox h3,.alarmBox h3{color:#36d9ff;margin:0 0 10px}
 video,canvas{
  width:100%;max-height:300px;object-fit:contain;
  background:#02060b;border-radius:9px
 }
 .cameraStatus{font-size:12px;color:#9bb8ca;margin-top:8px}
+.alarmItem{
+ padding:12px;margin-top:10px;
+ background:#102b40;border-radius:9px;
+ border-left:3px solid #36d9ff;
+ display:flex;justify-content:space-between;
+ align-items:center;gap:8px;flex-wrap:wrap
+}
+.alarmItem button{flex:0 0 auto;min-width:65px}
+.alarmTime{font-size:20px;color:#36d9ff;font-weight:bold}
+.alarmNote{font-size:12px;color:#9bb8ca;margin-top:4px}
 footer{text-align:center;color:#7895a8;font-size:11px;margin-top:15px}
 </style>
 </head>
@@ -81,7 +91,7 @@ footer{text-align:center;color:#7895a8;font-size:11px;margin-top:15px}
  <div class="logo">K</div>
  <div>
   <h1>KALVIN</h1>
-  <div class="small">PERSONAL AI MENTOR • VERSION 2.8</div>
+  <div class="small">PERSONAL AI MENTOR • VERSION 2.9</div>
  </div>
 </header>
 
@@ -102,8 +112,29 @@ footer{text-align:center;color:#7895a8;font-size:11px;margin-top:15px}
  <button onclick="clearChat()">CLEAR CHAT</button>
 </div>
 
+<!-- ALARM CLOCK -->
+<div class="alarmBox">
+ <h3>⏰ KALVIN ALARM SYSTEM</h3>
+
+ <div class="small">Set an alarm time and give it a name.</div>
+
+ <input type="time" id="alarmTime">
+ <input type="text" id="alarmLabel" placeholder="Alarm name (e.g. Wake up)">
+
+ <div class="buttons">
+  <button onclick="addAlarm()">SET ALARM</button>
+  <button onclick="stopAlarm()">STOP SOUND</button>
+ </div>
+
+ <div class="cameraStatus" id="alarmStatus">
+ Alarm system ready.
+ </div>
+
+ <div id="alarmList"></div>
+</div>
+
 <div class="cameraBox">
- <h3> KALVIN CAMERA</h3>
+ <h3>KALVIN CAMERA</h3>
  <video id="camera" autoplay playsinline muted></video>
  <canvas id="cameraCanvas" hidden></canvas>
 
@@ -125,7 +156,7 @@ footer{text-align:center;color:#7895a8;font-size:11px;margin-top:15px}
  </div>
 </div>
 
-<footer>KALVIN AI 2.8 • PERSONAL MENTOR</footer>
+<footer>KALVIN AI 2.9 • PERSONAL MENTOR</footer>
 </div>
 
 <script>
@@ -351,7 +382,7 @@ function startListening(){
  recognition.start();
 }
 
-// CAMERA - LOCAL ONLY
+// CAMERA
 
 let cameraStream=null;
 let capturedPhoto=null;
@@ -359,19 +390,16 @@ let capturedPhoto=null;
 async function openCamera(){
  const video=document.getElementById("camera");
  const cameraStatus=document.getElementById("cameraStatus");
-
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-  cameraStatus.textContent="Camera needs a supported browser and a secure HTTPS page.";
+  cameraStatus.textContent="Camera needs HTTPS.";
   return;
  }
  try{
-  cameraStream=await navigator.mediaDevices.getUserMedia({
-   video:{facingMode:"environment"},audio:false
-  });
+  cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
   video.srcObject=cameraStream;
-  cameraStatus.textContent="Camera is active. Your video stays in this browser.";
+  cameraStatus.textContent="Camera is active.";
  }catch(error){
-  cameraStatus.textContent="Camera permission was denied or the camera is unavailable.";
+  cameraStatus.textContent="Camera permission denied or unavailable.";
  }
 }
 
@@ -379,19 +407,15 @@ function capturePhoto(){
  const video=document.getElementById("camera");
  const canvas=document.getElementById("cameraCanvas");
  const cameraStatus=document.getElementById("cameraStatus");
-
  if(!cameraStream||!video.videoWidth){
   cameraStatus.textContent="Open the camera first.";
   return;
  }
  canvas.width=video.videoWidth;
  canvas.height=video.videoHeight;
- const ctx=canvas.getContext("2d");
- ctx.drawImage(video,0,0,canvas.width,canvas.height);
-
- // Keep the captured frame in temporary page memory only.
+ canvas.getContext("2d").drawImage(video,0,0,canvas.width,canvas.height);
  capturedPhoto=true;
- cameraStatus.textContent="Photo captured in temporary memory. It has not been uploaded or saved.";
+ cameraStatus.textContent="Photo captured temporarily.";
 }
 
 function closeCamera(){
@@ -399,8 +423,7 @@ function closeCamera(){
   cameraStream.getTracks().forEach(track=>track.stop());
   cameraStream=null;
  }
- const video=document.getElementById("camera");
- video.srcObject=null;
+ document.getElementById("camera").srcObject=null;
  const canvas=document.getElementById("cameraCanvas");
  const ctx=canvas.getContext("2d");
  if(canvas.width&&canvas.height)ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -412,22 +435,173 @@ function closeCamera(){
 function analyzeEquipment(){
  const name=document.getElementById("objectName").value.trim();
  const question=document.getElementById("objectQuestion").value.trim();
-
- if(!capturedPhoto){
-  reply("Master Sam, please open the camera and capture a photo first.");
-  return;
- }
- if(!name){
-  reply("Master Sam, please type the equipment or object name. This version cannot automatically identify objects yet.");
-  return;
- }
- if(!question){
-  reply("What would you like to know about "+name+"? For example, what is it used for?");
-  return;
- }
-
- reply("Master Sam, you identified the object as "+name+". Your question is: "+question+". I can help explain its general purpose, but I cannot verify its actual effectiveness from a photo alone. We need reliable specifications and evidence. This camera version does not send your photo to an AI model.");
+ if(!capturedPhoto){reply("Please capture a photo first.");return;}
+ if(!name){reply("Please enter the object name.");return;}
+ if(!question){reply("What would you like to know about "+name+"?");return;}
+ reply("You identified the object as "+name+". Your question is: "+question+". This version cannot automatically identify objects or send photos to an AI model.");
 }
+
+// ALARM CLOCK SYSTEM
+
+let alarms=[];
+
+try{
+ const stored=JSON.parse(localStorage.getItem("kalvinAlarms")||"[]");
+ alarms=Array.isArray(stored)?stored:[];
+}catch(e){alarms=[];}
+
+let alarmAudio=null;
+let ringingAlarm=null;
+
+function saveAlarms(){
+ localStorage.setItem("kalvinAlarms",JSON.stringify(alarms));
+}
+
+function renderAlarms(){
+ const list=document.getElementById("alarmList");
+ list.innerHTML="";
+
+ if(!alarms.length){
+  list.textContent="No alarms set.";
+  return;
+ }
+
+ alarms.forEach(alarm=>{
+  const item=document.createElement("div");
+  item.className="alarmItem";
+
+  const info=document.createElement("div");
+
+  const time=document.createElement("div");
+  time.className="alarmTime";
+  time.textContent=alarm.time;
+
+  const label=document.createElement("div");
+  label.className="alarmNote";
+  label.textContent=alarm.label+" • "+(alarm.enabled?"ON":"OFF");
+
+  info.append(time,label);
+
+  const toggle=document.createElement("button");
+  toggle.textContent=alarm.enabled?"DISABLE":"ENABLE";
+  toggle.onclick=()=>toggleAlarm(alarm.id);
+
+  const remove=document.createElement("button");
+  remove.textContent="DELETE";
+  remove.onclick=()=>deleteAlarm(alarm.id);
+
+  item.append(info,toggle,remove);
+  list.appendChild(item);
+ });
+}
+
+function addAlarm(){
+ const time=document.getElementById("alarmTime").value;
+ const label=document.getElementById("alarmLabel").value.trim()||"Kalvin alarm";
+
+ if(!time){
+  document.getElementById("alarmStatus").textContent="Choose an alarm time first.";
+  return;
+ }
+
+ const alarm={
+  id:Date.now(),
+  time,
+  label,
+  enabled:true,
+  lastTriggered:""
+ };
+
+ alarms.push(alarm);
+ saveAlarms();
+ renderAlarms();
+
+ document.getElementById("alarmStatus").textContent="Alarm saved: "+label+" at "+time;
+ document.getElementById("alarmLabel").value="";
+}
+
+function toggleAlarm(id){
+ const alarm=alarms.find(a=>a.id===id);
+ if(!alarm)return;
+ alarm.enabled=!alarm.enabled;
+ saveAlarms();
+ renderAlarms();
+}
+
+function deleteAlarm(id){
+ alarms=alarms.filter(a=>a.id!==id);
+ saveAlarms();
+ renderAlarms();
+}
+
+function ringAlarm(alarm){
+ if(ringingAlarm)return;
+
+ ringingAlarm=alarm.id;
+ document.getElementById("alarmStatus").textContent="⏰ ALARM RINGING: "+alarm.label;
+
+ if("speechSynthesis" in window){
+  speechSynthesis.cancel();
+  const speech=new SpeechSynthesisUtterance("Master Sam. Your alarm is ringing. "+alarm.label);
+  speech.lang="en-US";
+  speech.rate=.9;
+  speechSynthesis.speak(speech);
+ }
+
+ try{
+  const AudioContext=window.AudioContext||window.webkitAudioContext;
+  if(AudioContext){
+   alarmAudio=new AudioContext();
+   const oscillator=alarmAudio.createOscillator();
+   const gain=alarmAudio.createGain();
+
+   oscillator.type="sine";
+   oscillator.frequency.value=880;
+   gain.gain.value=.15;
+
+   oscillator.connect(gain);
+   gain.connect(alarmAudio.destination);
+   oscillator.start();
+
+   window.kalvinAlarmOscillator=oscillator;
+  }
+ }catch(e){}
+
+ alert("KALVIN ALARM: "+alarm.label);
+}
+
+function stopAlarm(){
+ if(window.kalvinAlarmOscillator){
+  try{window.kalvinAlarmOscillator.stop();}catch(e){}
+  window.kalvinAlarmOscillator=null;
+ }
+ if(alarmAudio){
+  alarmAudio.close();
+  alarmAudio=null;
+ }
+ if("speechSynthesis" in window)speechSynthesis.cancel();
+
+ ringingAlarm=null;
+ document.getElementById("alarmStatus").textContent="Alarm stopped.";
+}
+
+function checkAlarms(){
+ const now=new Date();
+ const time=String(now.getHours()).padStart(2,"0")+":"+
+ String(now.getMinutes()).padStart(2,"0");
+ const today=now.toDateString();
+
+ alarms.forEach(alarm=>{
+  if(alarm.enabled&&alarm.time===time&&alarm.lastTriggered!==today){
+   alarm.lastTriggered=today;
+   saveAlarms();
+   ringAlarm(alarm);
+  }
+ });
+}
+
+setInterval(checkAlarms,1000);
+renderAlarms();
 
 // CLEAR CHAT
 
